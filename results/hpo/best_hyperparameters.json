@@ -1,0 +1,29 @@
+{
+  "activation": "relu",
+  "learning_rate": 0.3,
+  "hidden1": 32,
+  "hidden2": 16,
+  "batch_size": 64,
+  "max_epochs": 200,
+  "early_stopping_patience": 20,
+  "typical_best_epoch": 50,
+  "selection": "lowest mean validation loss over 5 fresh seeds; patience chosen on 3 further fresh seeds",
+  "validation_mean_over_5_seeds": {
+    "loss": 0.1906,
+    "accuracy": 0.9144,
+    "f1": 0.9227,
+    "auc": 0.9773
+  },
+  "validation_with_chosen_patience_3_other_seeds": {
+    "loss": 0.192,
+    "accuracy": 0.9155,
+    "f1": 0.9238
+  },
+  "paired_test_vs_baseline": {
+    "mean_improvement": 0.00707,
+    "ci_low": 0.00289,
+    "ci_high": 0.01125,
+    "p_value": 0.0093,
+    "n": 5
+  }
+}
