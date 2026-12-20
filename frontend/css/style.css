@@ -267,6 +267,30 @@
     transition: inline-size 360ms ease;
   }
 
+  /* The curved path takes over only once the straight progress line has arrived. */
+  .step-curve {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: var(--track-top);
+    inline-size: 100%;
+    block-size: 1px;
+    visibility: hidden;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--track);
+    stroke-width: 1px;
+  }
+
+  .step-curve-completed {
+    stroke: var(--accent);
+    stroke-width: 2px;
+  }
+
+  .stepper[data-bending] .step-curve { visibility: visible; }
+  .stepper[data-bending] .step-track { background-color: transparent; }
+  .stepper[data-bending] .step-track::before { visibility: hidden; }
+
   .step:last-child .step-track::after {
     content: "";
     position: absolute;

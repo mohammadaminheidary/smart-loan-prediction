@@ -1,4 +1,5 @@
 import { stages } from './fields.js';
+import { createStepCurve } from './step-curve.js';
 import { translate } from './translations.js';
 import { rangeWarning, validateStage } from './validation.js';
 
@@ -10,7 +11,15 @@ function createStepper(container) {
     const item = document.createElement('li');
     item.className = 'step';
     item.style.setProperty('--dot-count', total);
-    item.innerHTML = `<span class="step-circle" aria-hidden="true"><span data-icon="${icon}" class="step-icon size-4"></span><span data-icon="check" class="step-icon size-4"></span></span><span class="step-track" aria-hidden="true"></span><span class="step-label mt-2 px-0.5 text-[11px] leading-tight font-medium sm:mt-2.5 sm:text-xs"></span><span class="sr-only"></span>`;
+    item.innerHTML = `
+      <span class="step-circle" aria-hidden="true">
+        <span data-icon="${icon}" class="step-icon size-4 sm:size-[19px]"></span>
+        <span data-icon="check" class="step-icon size-4 sm:size-[19px]"></span>
+      </span>
+      <span class="step-track" aria-hidden="true"></span>
+      <span class="step-label mt-2 px-0.5 text-[11px] leading-tight font-medium sm:mt-2.5 sm:text-xs"></span>
+      <span class="sr-only"></span>
+    `;
     const track = item.querySelector('.step-track');
     const dots = Array.from({ length: total }, (_, index) => {
       const dot = document.createElement('span');
@@ -20,10 +29,43 @@ function createStepper(container) {
       return dot;
     });
     container.append(item);
-    return { item, track, dots, label: item.querySelector('.step-label'), accessible: item.querySelector('.sr-only') };
+    return {
+      item, track, dots, count: 0, circle: item.querySelector('.step-circle'),
+      label: item.querySelector('.step-label'), accessible: item.querySelector('.sr-only'),
+    };
   });
+
+  const curve = createStepCurve(
+    container,
+    items.map(({ track }) => track),
+    items.flatMap(({ circle, dots }) => [circle, ...dots]),
+  );
+  let arrival;
+  let direction = document.documentElement.dir;
+
+  function clearArrival() {
+    arrival = undefined;
+    curve.stop();
+  }
+
+  reducedMotion.addEventListener('change', clearArrival);
+  window.addEventListener('resize', curve.stop);
+  container.addEventListener('transitionend', (event) => {
+    if (!arrival || event.target !== arrival.track
+      || event.pseudoElement !== '::before'
+      || !['width', 'inline-size'].includes(event.propertyName)) return;
+
+    curve.lift(arrival.point);
+    arrival = undefined;
+  });
+
   return (activeStage, counts) => {
-    items.forEach(({ item, track, dots, label, accessible }, index) => {
+    if (direction !== document.documentElement.dir) {
+      clearArrival();
+      direction = document.documentElement.dir;
+    }
+    items.forEach((entry, index) => {
+      const { item, track, dots, label, accessible } = entry;
       const total = dots.length;
       const count = counts[index];
       const complete = count === total;
@@ -33,8 +75,25 @@ function createStepper(container) {
       label.textContent = translate(stages[index].key);
       accessible.textContent = translate('stepCompletion', { valid: count, total });
       dots.forEach((dot, dotIndex) => dot.toggleAttribute('data-complete', dotIndex < count));
-      const fill = complete && index < activeStage ? '100%' : count > 0
-        ? `calc(var(--first-dot-center) + var(--dot-interval) * ${count - 1})` : '0%';
+
+      let fill = '0%';
+      if (complete && index < activeStage) {
+        fill = '100%';
+      } else if (count > 0) {
+        fill = `calc(var(--first-dot-center) + var(--dot-interval) * ${count - 1})`;
+      }
+      const advancing = count > entry.count || fill === '100%';
+      entry.count = count;
+      if (track.style.getPropertyValue('--fill') === fill) return;
+
+      clearArrival();
+      // The curve ends at the advancing marker, so keep later progress visible.
+      if (advancing && !reducedMotion.matches && !counts.slice(index + 1).some(Boolean)) {
+        const point = fill === '100%' ? items[index + 1]?.circle : dots[count - 1];
+        if (point) {
+          arrival = { track, point };
+        }
+      }
       track.style.setProperty('--fill', fill);
     });
   };
