@@ -34,12 +34,13 @@ Inter and Vazirmatn are installed through npm, and the [Lucide icons](assets/ico
 
 ## Application wizard
 
-The first two steps collect personal, employment, financial, and credit
-information in English and Persian. **Next** advances when all fields on the
+The three steps collect personal, employment, financial, credit, and loan
+request information in English and Persian. **Next** advances when all fields on the
 current step are valid. **Back** clears the step you leave and returns to the
 previous step with its values intact. **Reset** on step one clears only that
 step. The form card has a shared height across steps and scrolls its contents
-when needed. Step three is a placeholder, and the result panel stays neutral.
+when needed. **Complete Form** confirms valid entries on the last step locally.
+The prediction panel stays neutral.
 Applicant data lives in the form for the current page session. Only the theme
 preference is saved to local storage.
 
@@ -57,6 +58,13 @@ and retain model values of 1 (Yes) and 0 (No). Values outside the observed
 dataset ranges show guidance while allowing navigation. The debt-to-income ratio appears
 as a percentage when income and debt are both valid.
 
+The third step uses the dataset's original product and purpose categories. The
+requested amount must be positive. Interest rate is entered in percentage points
+(for example, `7.5` for 7.5%) and payment-to-income ratio as a decimal
+(for example, `0.05` for 5%). Both must be non-negative. The step shows
+loan-to-income as a percentage when the amount and annual income are valid.
+Values outside the dataset ranges show guidance while allowing completion.
+
 ## Planned integration contract
 
 Send the following named raw features as a single JSON object once a
@@ -73,7 +81,7 @@ The frontend stage order is independent of the model order.
 | Number | `loan_amount`, `interest_rate`, `debt_to_income_ratio`, `loan_to_income_ratio`, `payment_to_income_ratio` |
 
 The frontend derives `debt_to_income_ratio` from current debt divided by
-annual income. The loan request step will derive `loan_to_income_ratio` from
+annual income. The loan request step derives `loan_to_income_ratio` from
 loan amount divided by annual income. Missing or non-positive annual income
 leaves these ratios unavailable.
 `payment_to_income_ratio` stays editable until its calculation is documented.

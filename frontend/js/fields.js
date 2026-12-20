@@ -23,13 +23,25 @@ const financialFields = [
   { name: 'derogatory_marks', type: 'number', min: 0, integer: true, observed: [0, 4] },
 ];
 
+const loanRequestFields = [
+  {
+    name: 'product_type',
+    type: 'select',
+    options: ['Credit Card', 'Line of Credit', 'Personal Loan'].map((value) => ({ value, label: value })),
+  },
+  {
+    name: 'loan_intent',
+    type: 'select',
+    options: ['Business', 'Debt Consolidation', 'Education', 'Home Improvement', 'Medical', 'Personal']
+      .map((value) => ({ value, label: value })),
+  },
+  { name: 'loan_amount', type: 'number', min: 0, positive: true, observed: [500, 100000] },
+  { name: 'interest_rate', type: 'number', min: 0, observed: [6, 23] },
+  { name: 'payment_to_income_ratio', type: 'number', min: 0, increment: 0.001, observed: [0.003, 0.667] },
+];
+
 export const stages = [
   { key: 'personal', icon: 'user-round', fields: personalFields },
   { key: 'financial', icon: 'wallet', fields: financialFields },
-  {
-    key: 'loanRequest',
-    icon: 'file-text',
-    pendingFields: ['product_type', 'loan_intent', 'loan_amount', 'interest_rate', 'payment_to_income_ratio'],
-    derived: ['debt_to_income_ratio', 'loan_to_income_ratio'],
-  },
+  { key: 'loanRequest', icon: 'file-text', fields: loanRequestFields },
 ];
