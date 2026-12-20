@@ -1,8 +1,10 @@
 import { translate, translateDocument } from './translations.js';
+import { initWizard } from './wizard.js';
 
 const root = document.documentElement;
 const themeToggle = document.querySelector('#theme-toggle');
 const languageToggle = document.querySelector('#language-toggle');
+const renderWizard = initWizard();
 
 const information = document.querySelector('#information');
 const predictionLink = document.querySelector('nav [href="#prediction"]');
@@ -27,7 +29,7 @@ function renderLanguage() {
   languageToggle.textContent = persian ? 'EN' : 'فا';
   languageToggle.setAttribute('aria-label', translate('switchLanguage'));
   translateDocument();
-
+  renderWizard();
   renderTheme();
 }
 languageToggle.addEventListener('click', () => {

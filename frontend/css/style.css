@@ -133,6 +133,181 @@
     @apply min-w-28 border-transparent bg-accent text-accent-ink enabled:hover:bg-accent/85 disabled:cursor-not-allowed disabled:border-accent-line disabled:bg-accent-wash disabled:text-muted;
   }
 
+  .field-frame {
+    --field-highlight: var(--accent);
+    @apply rounded-xl border border-control-line bg-control;
+    transition: background-color 320ms, border-color 260ms ease, box-shadow 260ms ease;
+  }
+
+  .field-frame:focus-within {
+    border-color: var(--field-highlight);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--field-highlight) 65%, transparent);
+  }
+
+  .field-frame:is([aria-invalid="true"], :has(.field-control[aria-invalid="true"])) {
+    --field-highlight: var(--error);
+    border-color: var(--error);
+  }
+
+  .field-control {
+    @apply h-11 w-full min-w-0 rounded-xl bg-transparent px-3 text-base text-ink placeholder:text-muted sm:text-sm;
+  }
+
+  .field-control:focus-visible { outline: none; }
+  .field-control[type="number"] { appearance: textfield; }
+  .field-control[type="number"]::-webkit-inner-spin-button,
+  .field-control[type="number"]::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  .number-adjust {
+    @apply grid size-11 place-items-center border-s border-line text-lg leading-none font-medium text-muted hover:bg-accent-wash hover:text-accent active:bg-accent/15 active:text-accent;
+  }
+
+  .number-adjust:active { transition-duration: 90ms; }
+  .number-adjust:last-child { @apply rounded-e-[11px]; }
+  .number-adjust:focus-visible { outline-offset: -3px; }
+
+  .field-message {
+    @apply min-h-5 pt-0.5 text-xs leading-relaxed;
+    animation: message-in 340ms ease both;
+  }
+
+  /* Each connector starts at its stage center. Its fixed width covers the dots
+     and adjacent half-icons. The remaining width is shared per gap across all steps. */
+  .stepper {
+    --step-size: 2rem;
+    --track-top: calc(var(--step-size) / 2 - 0.5px);
+    --dot-size: 5px;
+    --marker-size: 8.5px;
+    display: flex;
+    padding-inline-start: 16%;
+    padding-inline-end: 4%;
+  }
+
+  @media (width >= 40rem) {
+    .stepper {
+      --step-size: 2.5rem;
+      --dot-size: 7px;
+    }
+  }
+
+  .step {
+    --track-start: calc(var(--step-size) / 2);
+    --track-end: var(--track-start);
+    --fixed-track: calc(var(--track-start) + var(--track-end) + var(--dot-size) * var(--dot-count));
+    @apply relative grid min-w-0 content-start justify-items-start text-center text-muted;
+    flex: calc(var(--dot-count) + 1) 0 var(--fixed-track);
+  }
+
+  .step:last-child { --track-end: calc(var(--marker-size) / 2); }
+
+  .step-label {
+    inline-size: calc(100% - 4px);
+    margin-inline-start: calc(-50% + 2px);
+  }
+
+  .step-circle {
+    @apply relative z-10 grid place-items-center rounded-full border border-control-line bg-surface transition-colors duration-300;
+    inline-size: var(--step-size);
+    block-size: var(--step-size);
+    margin-inline-start: calc(var(--step-size) / -2);
+  }
+
+  .step[aria-current], .step[data-complete] .step-circle {
+    color: var(--accent);
+  }
+
+  .step[aria-current] .step-circle, .step[data-complete] .step-circle {
+    border-color: var(--accent);
+    background-color: var(--accent-wash);
+  }
+
+  .step-icon {
+    grid-area: 1 / 1;
+    transition: transform 360ms cubic-bezier(.2, .75, .3, 1.25), opacity 180ms ease, clip-path 300ms ease;
+  }
+
+  .step[data-complete] .step-icon:not([data-icon="check"]) {
+    opacity: 0;
+    transform: rotate(-35deg) scale(.55);
+  }
+
+  .step-icon[data-icon="check"] {
+    clip-path: inset(0);
+  }
+
+  .step:not([data-complete]) .step-icon[data-icon="check"] {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transform: scale(.65);
+  }
+
+  .step-track {
+    --dot-gap: calc((100% - var(--fixed-track)) / (var(--dot-count) + 1));
+    --dot-interval: calc(var(--dot-gap) + var(--dot-size));
+    --first-dot-center: calc(var(--track-start) + var(--dot-gap) + var(--dot-size) / 2);
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: var(--track-top);
+    inline-size: 100%;
+    block-size: 1px;
+    background-color: var(--track);
+  }
+
+  .step-track::before {
+    content: "";
+    position: absolute;
+    inset-block-start: -0.5px;
+    inset-inline-start: 0;
+    inline-size: var(--fill, 0%);
+    block-size: 2px;
+    background-color: var(--accent);
+    transition: inline-size 360ms ease;
+  }
+
+  .step:last-child .step-track::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: -3px;
+    inset-block-start: -2.5px;
+    inline-size: 6px;
+    block-size: 6px;
+    border: 1px solid var(--control-line);
+    border-radius: 1px;
+    background-color: var(--surface);
+    transform: rotate(45deg);
+  }
+
+  .step-dot {
+    position: absolute;
+    inset-inline-start: calc(var(--first-dot-center) + var(--dot-interval) * var(--dot-index) - var(--dot-size) / 2);
+    inset-block-start: calc((1px - var(--dot-size)) / 2);
+    inline-size: var(--dot-size);
+    block-size: var(--dot-size);
+    border: 1px solid var(--control-line);
+    border-radius: 50%;
+    background-color: var(--surface);
+  }
+
+  .step-dot::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background-color: var(--accent);
+    opacity: 0;
+    transform: scale(.2);
+    transition: opacity 160ms ease, transform 240ms cubic-bezier(.2, .8, .3, 1.2);
+  }
+
+  .step-dot[data-complete]::after {
+    opacity: 1;
+    transform: scale(1);
+    transition-delay: 100ms;
+  }
+
   /* CSS masks keep the downloaded strokes in sync with the surrounding state. */
   [data-icon] {
     display: inline-block;
