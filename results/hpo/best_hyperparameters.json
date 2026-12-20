@@ -6,7 +6,13 @@
   "batch_size": 64,
   "max_epochs": 200,
   "early_stopping_patience": 20,
-  "typical_best_epoch": 50,
+  "best_epoch_per_seed": {
+    "10": 28,
+    "30": 62,
+    "31": 32,
+    "32": 56
+  },
+  "mean_best_epoch_seeds_30_32": 50.0,
   "selection": "lowest mean validation loss over 5 fresh seeds; patience chosen on 3 further fresh seeds",
   "validation_mean_over_5_seeds": {
     "loss": 0.1906,
