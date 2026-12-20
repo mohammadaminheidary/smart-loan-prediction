@@ -7,3 +7,136 @@
 @import "@fontsource/vazirmatn/arabic-600.css";
 @import "@fontsource/vazirmatn/arabic-700.css";
 @import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--app-font);
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-control-line: var(--control-line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-line: var(--accent-line);
+  --color-accent-wash: var(--accent-wash);
+  --color-success: var(--success);
+  --color-error: var(--error);
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --app-font: Inter, system-ui, sans-serif;
+    --page: #09090b;
+    --surface: #18181b;
+    --ink: #fafafa;
+    --muted: #a1a1aa;
+    --accent: #d4a853;
+    --accent-ink: #18110a;
+    --line: #27272a;
+    --success: #22c55e;
+    --error: #ef4444;
+    --control: #141416;
+    --control-line: #626269;
+    --track: #4c4c52;
+    --gauge-track: #303035;
+    --accent-wash: color-mix(in srgb, var(--accent) 10%, var(--surface));
+    --accent-line: color-mix(in srgb, var(--accent) 44%, var(--line));
+  }
+
+  button:not(:disabled) { cursor: pointer; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  body, .panel, .panel-heading, .utility-button, .field-control, .number-adjust {
+    transition: background-color 320ms, border-color 320ms, color 320ms;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-xl border border-line bg-surface;
+  }
+
+  .panel-heading {
+    @apply min-h-[65px] border-b border-line px-4 py-4 sm:px-7;
+  }
+
+  .utility-button {
+    @apply inline-grid place-items-center rounded-xl border border-line bg-surface text-muted hover:border-accent-line hover:text-accent;
+  }
+
+  .nav-item {
+    @apply inline-flex min-h-11 items-center rounded-sm whitespace-nowrap transition-colors duration-300 hover:text-accent;
+  }
+
+  .nav-item[aria-current], .nav-item[data-active] { color: var(--accent); }
+
+  .nav-label { position: relative; }
+
+  .nav-label::after {
+    content: "";
+    @apply absolute inset-x-0 bottom-0 h-0.5 origin-center scale-x-0 rounded-full bg-accent transition-transform duration-300;
+  }
+
+  .nav-item:is(:hover, :focus-visible, [aria-current], [data-active]) .nav-label::after { scale: 1; }
+
+  .secondary-button, .primary-button {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition-colors duration-300;
+  }
+
+  .secondary-button {
+    @apply border-line text-muted hover:border-accent-line hover:text-accent;
+  }
+
+  .primary-button {
+    @apply min-w-28 border-transparent bg-accent text-accent-ink enabled:hover:bg-accent/85 disabled:cursor-not-allowed disabled:border-accent-line disabled:bg-accent-wash disabled:text-muted;
+  }
+
+  /* CSS masks keep the downloaded strokes in sync with the surrounding state. */
+  [data-icon] {
+    display: inline-block;
+    flex-shrink: 0;
+    background-color: currentColor;
+    mask: var(--icon) center / contain no-repeat;
+  }
+
+  [data-icon="user-round"] { --icon: url("../assets/icons/lucide/user-round.svg"); }
+  [data-icon="wallet"] { --icon: url("../assets/icons/lucide/wallet.svg"); }
+  [data-icon="file-text"] { --icon: url("../assets/icons/lucide/file-text.svg"); }
+  [data-icon="check"] { --icon: url("../assets/icons/lucide/check.svg"); }
+  [data-icon="arrow-right"] { --icon: url("../assets/icons/lucide/arrow-right.svg"); }
+  [data-icon="arrow-left"] { --icon: url("../assets/icons/lucide/arrow-left.svg"); }
+  [data-icon="sun"] { --icon: url("../assets/icons/lucide/sun.svg"); }
+  [data-icon="moon"] { --icon: url("../assets/icons/lucide/moon.svg"); }
+  [data-icon="chevron-down"] { --icon: url("../assets/icons/lucide/chevron-down.svg"); }
+  [data-icon="rotate-ccw"] { --icon: url("../assets/icons/lucide/rotate-ccw.svg"); }
+  [data-icon="chart-no-axes-combined"] { --icon: url("../assets/icons/lucide/chart-no-axes-combined.svg"); }
+  [data-icon="gauge"] { --icon: url("../assets/icons/lucide/gauge.svg"); }
+  [data-icon="x"] { --icon: url("../assets/icons/lucide/x.svg"); }
+
+
+  .page-enter {
+    animation: page-in 440ms cubic-bezier(.2, .75, .3, 1) var(--enter-delay, 0ms) backwards;
+  }
+}
+
+@keyframes page-in {
+  from { opacity: 0; translate: 0 var(--enter-offset, 12px); }
+  to { opacity: 1; translate: none; }
+}
+@keyframes message-in { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
