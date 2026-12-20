@@ -1,6 +1,8 @@
+import { translate, translateDocument } from './translations.js';
 
 const root = document.documentElement;
 const themeToggle = document.querySelector('#theme-toggle');
+const languageToggle = document.querySelector('#language-toggle');
 
 const information = document.querySelector('#information');
 const predictionLink = document.querySelector('nav [href="#prediction"]');
@@ -10,7 +12,7 @@ let dialogTrigger;
 
 function renderTheme() {
   const light = root.dataset.theme === 'light';
-  themeToggle.setAttribute('aria-label', (light ? 'Switch to dark mode' : 'Switch to light mode'));
+  themeToggle.setAttribute('aria-label', translate(light ? 'darkMode' : 'lightMode'));
 }
 themeToggle.addEventListener('click', () => {
   root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -18,12 +20,27 @@ themeToggle.addEventListener('click', () => {
   renderTheme();
 });
 
+function renderLanguage() {
+  const persian = root.lang === 'fa';
+  root.dir = persian ? 'rtl' : 'ltr';
+  languageToggle.lang = persian ? 'en' : 'fa';
+  languageToggle.textContent = persian ? 'EN' : 'فا';
+  languageToggle.setAttribute('aria-label', translate('switchLanguage'));
+  translateDocument();
+
+  renderTheme();
+}
+languageToggle.addEventListener('click', () => {
+  root.lang = root.lang === 'fa' ? 'en' : 'fa';
+  renderLanguage();
+});
+
 document.querySelectorAll('[data-dialog]').forEach((button) => {
   button.addEventListener('click', () => {
     dialogTrigger = button;
     const key = button.dataset.dialog;
-    dialogTitle.textContent = (key === 'insights' ? 'Model Insights' : 'About');
-    dialogCopy.textContent = (key === 'insights' ? 'Model details are under development.' : 'Smart Loan is a loan eligibility dashboard.');
+    dialogTitle.textContent = translate(key);
+    dialogCopy.textContent = translate(`${key}Copy`);
     predictionLink.removeAttribute('aria-current');
     button.dataset.active = '';
     information.showModal();
@@ -35,4 +52,4 @@ information.addEventListener('close', () => {
   predictionLink.setAttribute('aria-current', 'page');
 });
 
-renderTheme();
+renderLanguage();

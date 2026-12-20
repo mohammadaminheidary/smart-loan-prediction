@@ -63,6 +63,11 @@
     --gauge-track: #e7e5e4;
   }
 
+  :lang(fa) {
+    --app-font: Vazirmatn, Inter, system-ui, sans-serif;
+    font-family: var(--app-font);
+  }
+
   button:not(:disabled) { cursor: pointer; }
 
   :focus-visible {
@@ -150,6 +155,7 @@
   [data-icon="gauge"] { --icon: url("../assets/icons/lucide/gauge.svg"); }
   [data-icon="x"] { --icon: url("../assets/icons/lucide/x.svg"); }
 
+  [dir="rtl"] .directional-icon { transform: scaleX(-1); }
 
   .page-enter {
     animation: page-in 440ms cubic-bezier(.2, .75, .3, 1) var(--enter-delay, 0ms) backwards;
