@@ -332,6 +332,9 @@
     transition-delay: 100ms;
   }
 
+  .gauge-canvas { position: relative; aspect-ratio: 2; }
+  .gauge-canvas canvas { position: absolute; inset: 0; }
+
   /* CSS masks keep the downloaded strokes in sync with the surrounding state. */
   [data-icon] {
     display: inline-block;
