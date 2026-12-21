@@ -1,4 +1,4 @@
-"""Open the running Vite frontend or start it in the current terminal."""
+"""Start the Vite frontend for access from this computer and the local network."""
 
 import errno
 from http.client import HTTPConnection, HTTPException
@@ -76,9 +76,10 @@ def find_running_dashboard(frontend):
             local_urls = urls.get("local") if isinstance(urls, dict) else None
             if not isinstance(local_urls, list):
                 continue
+            network_urls = urls.get("network", [])
             for url in local_urls:
                 if isinstance(url, str) and serves_dashboard(url):
-                    return url
+                    return url, network_urls
 
         if not starting or monotonic() >= deadline:
             return None
@@ -97,13 +98,22 @@ def main():
         print("Frontend dependencies are missing. Run npm ci inside frontend/ first.", file=sys.stderr)
         return 1
 
-    command = [npm, "run", "dev", "--", "--host", "127.0.0.1", "--open"]
+    command = [npm, "run", "dev", "--", "--host", "0.0.0.0", "--open"]
     try:
         lock_path = frontend / "node_modules" / ".smart-loan-launcher.lock"
         with lock_path.open("a+b") as lock:
             while True:
-                if running_url := find_running_dashboard(frontend):
+                if running_dashboard := find_running_dashboard(frontend):
+                    running_url, network_urls = running_dashboard
                     print(f"Smart Loan is already running at {running_url}", flush=True)
+                    if not network_urls:
+                        print(
+                            "No network URL is available. If Vite was started for local access only, "
+                            "stop it in its terminal and run this script again.",
+                            file=sys.stderr,
+                        )
+                    for network_url in network_urls:
+                        print(f"Network: {network_url}", flush=True)
                     if os.environ.get("BROWSER", "").lower() != "none":
                         webbrowser.open(running_url)
                     return 0

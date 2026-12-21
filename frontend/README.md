@@ -10,7 +10,11 @@ npm ci
 
 To start the frontend and open it in your default browser, run
 `python3 run.py` from the project root. On Windows, use `py run.py`.
-Running the command again opens the dashboard on the existing server.
+Connect your phone to the same local network and open the `Network` URL printed
+in the terminal, including the port (for example, `http://192.168.1.10:5173/`).
+Running the command again opens the dashboard on the existing server and prints
+its network URLs. If an existing Vite server was started for local access only,
+stop it before running `run.py`.
 Press Ctrl+C in the terminal that started the server to stop it.
 
 To start Vite manually, run the following from `frontend/` and open the local
