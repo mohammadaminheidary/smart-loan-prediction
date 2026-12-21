@@ -31,11 +31,16 @@
         <button type="button" class="nav-item" data-dialog="about" aria-haspopup="dialog"><span class="nav-label" data-i18n="about">About</span></button>
       </nav>
 
-      <div class="col-start-2 row-start-1 flex items-center gap-2.5 justify-self-end md:col-start-3">
-        <button id="language-toggle" type="button" class="utility-button size-11 rounded-full text-sm font-semibold" lang="fa">فا</button>
-        <button id="theme-toggle" type="button" class="utility-button size-11 rounded-full" aria-label="Switch to light mode">
-          <span data-icon="sun" class="theme-icon size-[18px]" aria-hidden="true"></span>
-          <span data-icon="moon" class="theme-icon size-[18px]" aria-hidden="true"></span>
+      <div class="col-start-2 row-start-1 flex items-center gap-2 justify-self-end md:col-start-3">
+        <button id="language-toggle" type="button" class="header-switch w-19 max-[359px]:w-16" aria-label="Switch to Persian">
+          <span class="header-switch-track grid grid-cols-2 place-items-center px-1" dir="ltr" aria-hidden="true">
+            <span class="language-thumb absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-accent"></span>
+            <span class="language-option" lang="en">EN</span>
+            <span class="language-option" lang="fa">فا</span>
+          </span>
+        </button>
+        <button id="theme-toggle" type="button" class="header-switch w-17 max-[359px]:w-14" aria-label="Switch to light mode">
+          <span class="header-switch-track theme-track" aria-hidden="true"><span class="theme-thumb"></span></span>
         </button>
       </div>
     </div>

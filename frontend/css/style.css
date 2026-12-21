@@ -8,6 +8,12 @@
 @import "@fontsource/vazirmatn/arabic-700.css";
 @import "tailwindcss";
 
+@property --theme-cutout-radius {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 10.5px;
+}
+
 @theme inline {
   --font-sans: var(--app-font);
   --color-page: var(--page);
@@ -33,7 +39,9 @@
     --surface: #18181b;
     --ink: #fafafa;
     --muted: #a1a1aa;
-    --accent: #d4a853;
+    --accent-dark-theme: #d4a853;
+    --accent-light-theme: #b45309;
+    --accent: var(--accent-dark-theme);
     --accent-ink: #18110a;
     --line: #27272a;
     --success: #22c55e;
@@ -44,6 +52,8 @@
     --gauge-track: #303035;
     --accent-wash: color-mix(in srgb, var(--accent) 10%, var(--surface));
     --accent-line: color-mix(in srgb, var(--accent) 44%, var(--line));
+    --theme-duration: 800ms;
+    --theme-ease: cubic-bezier(.37, 0, .63, 1);
   }
 
   [data-theme="light"] {
@@ -52,7 +62,7 @@
     --surface: #ffffff;
     --ink: #1c1917;
     --muted: #57534e;
-    --accent: #b45309;
+    --accent: var(--accent-light-theme);
     --accent-ink: #ffffff;
     --line: #e7e5e4;
     --success: #15803d;
@@ -93,17 +103,46 @@
     @apply inline-grid place-items-center rounded-xl border border-line bg-surface text-muted hover:border-accent-line hover:text-accent;
   }
 
-  .theme-icon {
-    grid-area: 1 / 1;
-    transition: transform 420ms cubic-bezier(.2, .8, .25, 1.2), opacity 240ms ease;
+  .header-switch {
+    @apply relative h-11 shrink-0 rounded-full;
   }
 
-  .theme-icon[data-icon="sun"] { --theme-turn: 75deg; }
+  .header-switch-track {
+    @apply absolute inset-x-0 inset-y-1.5 rounded-full bg-surface ring-1 ring-line ring-inset;
+  }
 
-  [data-theme="dark"] .theme-icon[data-icon="moon"],
-  [data-theme="light"] .theme-icon[data-icon="sun"] {
-    opacity: 0;
-    transform: rotate(var(--theme-turn, -75deg)) scale(.45);
+  [data-theme="light"] .header-switch-track { @apply bg-accent-wash ring-accent-line; }
+
+  .header-switch:hover .header-switch-track { @apply ring-accent/55; }
+
+  .language-option {
+    @apply relative text-[11px] leading-none font-semibold text-muted transition-colors duration-300;
+  }
+
+  .language-option[lang="en"] { font-family: Inter, system-ui, sans-serif; }
+  .language-option[lang="fa"] { font-size: .8125rem; }
+
+  .language-thumb { transition: translate 320ms var(--theme-ease); }
+  :root[lang="fa"] .language-thumb { translate: 100% 0; }
+
+  :root[lang="en"] .language-option[lang="en"],
+  :root[lang="fa"] .language-option[lang="fa"] { @apply text-accent-ink; }
+
+  .theme-thumb {
+    @apply absolute top-1 size-6 rounded-full bg-accent;
+    inset-inline-start: calc(100% - 1.75rem);
+    /* The animated circular cutout closes as the crescent becomes a sun. */
+    mask-image: radial-gradient(circle at 5px 5px,
+      transparent max(0px, calc(var(--theme-cutout-radius) - .5px)),
+      #000 calc(var(--theme-cutout-radius) + .5px));
+    transition: background-color var(--theme-duration) var(--theme-ease),
+      inset-inline-start var(--theme-duration) var(--theme-ease),
+      --theme-cutout-radius var(--theme-duration) var(--theme-ease);
+  }
+
+  [data-theme="light"] .theme-thumb {
+    inset-inline-start: .25rem;
+    --theme-cutout-radius: -.5px;
   }
 
   .nav-item {
@@ -349,8 +388,6 @@
   [data-icon="check"] { --icon: url("../assets/icons/lucide/check.svg"); }
   [data-icon="arrow-right"] { --icon: url("../assets/icons/lucide/arrow-right.svg"); }
   [data-icon="arrow-left"] { --icon: url("../assets/icons/lucide/arrow-left.svg"); }
-  [data-icon="sun"] { --icon: url("../assets/icons/lucide/sun.svg"); }
-  [data-icon="moon"] { --icon: url("../assets/icons/lucide/moon.svg"); }
   [data-icon="chevron-down"] { --icon: url("../assets/icons/lucide/chevron-down.svg"); }
   [data-icon="rotate-ccw"] { --icon: url("../assets/icons/lucide/rotate-ccw.svg"); }
   [data-icon="chart-no-axes-combined"] { --icon: url("../assets/icons/lucide/chart-no-axes-combined.svg"); }
@@ -369,6 +406,60 @@
   to { opacity: 1; translate: none; }
 }
 @keyframes message-in { from { opacity: 0; } }
+
+/* The page colors switch inside the reveal while the thumb animates above it. */
+:root[data-theme-reveal] :where(body, body *) {
+  transition-duration: 0s !important;
+}
+
+:root[data-theme-reveal] .theme-track { view-transition-name: theme-track; }
+:root[data-theme-reveal]::view-transition { pointer-events: none; }
+
+:root[data-theme-reveal]::view-transition-group(root),
+:root[data-theme-reveal]::view-transition-group(theme-track),
+:root[data-theme-reveal]::view-transition-old(root),
+:root[data-theme-reveal]::view-transition-new(root),
+:root[data-theme-reveal]::view-transition-new(theme-track) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root[data-theme-reveal]::view-transition-old(theme-track) { display: none; }
+:root[data-theme-reveal]::view-transition-group(theme-track) { z-index: 1; }
+
+/* Keep the light snapshot on top for both directions. */
+:root[data-theme-reveal="playing"][data-theme="light"]::view-transition-new(root),
+:root[data-theme-reveal="playing"][data-theme="dark"]::view-transition-old(root) {
+  z-index: 1;
+  animation: theme-reveal var(--theme-duration) var(--theme-ease) both;
+}
+
+:root[data-theme-reveal="playing"] .theme-thumb {
+  animation: theme-thumb-motion var(--theme-duration) var(--theme-ease) both;
+}
+
+:root[data-theme-reveal="playing"][data-theme="dark"]::view-transition-old(root),
+:root[data-theme-reveal="playing"][data-theme="dark"] .theme-thumb {
+  animation-direction: reverse;
+}
+
+@keyframes theme-thumb-motion {
+  from {
+    background-color: var(--accent-dark-theme);
+    inset-inline-start: calc(100% - 1.75rem);
+    --theme-cutout-radius: 10.5px;
+  }
+  to {
+    background-color: var(--accent-light-theme);
+    inset-inline-start: .25rem;
+    --theme-cutout-radius: -.5px;
+  }
+}
+
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--theme-reveal-origin)); }
+  to { clip-path: circle(var(--theme-reveal-radius) at var(--theme-reveal-origin)); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

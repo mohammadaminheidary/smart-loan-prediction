@@ -1,4 +1,5 @@
 import { createEmptyGauge } from './charts.js';
+import { initThemeToggle } from './theme.js';
 import { translate, translateDocument } from './translations.js';
 import { initWizard } from './wizard.js';
 
@@ -22,25 +23,16 @@ function renderTheme() {
 function renderLanguage() {
   const persian = root.lang === 'fa';
   root.dir = persian ? 'rtl' : 'ltr';
-  languageToggle.lang = persian ? 'en' : 'fa';
-  languageToggle.textContent = persian ? 'EN' : 'فا';
   languageToggle.setAttribute('aria-label', translate('switchLanguage'));
   translateDocument();
   renderWizard();
   renderTheme();
 }
 
-themeToggle.addEventListener('click', () => {
-  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  try {
-    localStorage.setItem('smart-loan-theme', root.dataset.theme);
-  } catch {
-    // Theme switching still works when persistent storage is unavailable.
-  }
-  renderTheme();
-});
+const skipThemeTransition = initThemeToggle(themeToggle, renderTheme);
 
 languageToggle.addEventListener('click', () => {
+  skipThemeTransition();
   root.lang = root.lang === 'fa' ? 'en' : 'fa';
   renderLanguage();
 });
