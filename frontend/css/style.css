@@ -107,13 +107,19 @@
     @apply relative h-11 shrink-0 rounded-full;
   }
 
+  .header-switch:focus-visible { @apply outline-hidden; }
+
   .header-switch-track {
-    @apply absolute inset-x-0 inset-y-1.5 rounded-full bg-surface ring-1 ring-line ring-inset;
+    @apply absolute inset-x-0 inset-y-1.5 rounded-full bg-surface ring-1 ring-line ring-inset transition-shadow duration-250 ease-out;
   }
 
-  [data-theme="light"] .header-switch-track { @apply bg-accent-wash ring-accent-line; }
+  [data-theme="light"] .header-switch-track { @apply bg-accent-wash; }
 
-  .header-switch:hover .header-switch-track { @apply ring-accent/55; }
+  @media (hover: hover) {
+    .header-switch:hover .header-switch-track { @apply ring-[color:var(--accent-dark-theme)]; }
+  }
+
+  .header-switch:focus-visible .header-switch-track { @apply ring-2 ring-muted; }
 
   .language-option {
     @apply relative text-[11px] leading-none font-semibold text-muted transition-colors duration-300;
