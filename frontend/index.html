@@ -16,19 +16,19 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="m-0 min-w-0 bg-page text-ink antialiased">
-  <header class="page-enter border-b border-line [--enter-offset:-6px]">
+  <header dir="ltr" class="page-enter border-b border-line [--enter-offset:-6px]">
     <div class="mx-auto grid max-w-[1280px] grid-cols-[1fr_auto] items-center gap-x-3 px-4 sm:px-8 md:grid-cols-[1fr_auto_1fr] lg:px-10">
-      <a href="#prediction" class="inline-flex h-16 w-fit items-center gap-2.5 rounded-sm text-lg font-bold ltr:tracking-tight md:h-[73px]">
-        <span class="grid size-8 place-items-center rounded-lg border border-accent-line bg-accent-wash text-accent" aria-hidden="true">
-          <span data-icon="chart-no-axes-combined" class="size-[17px]"></span>
+      <a href="#prediction" lang="en" class="inline-flex h-16 w-fit items-center gap-2.5 rounded-sm text-lg font-bold tracking-tight [font-family:Inter,system-ui,sans-serif] md:h-[73px]">
+        <span class="grid size-8 place-items-center rounded-lg text-accent" aria-hidden="true">
+          <span data-icon="chart-no-axes-combined" class="size-6"></span>
         </span>
-        <span><span data-i18n="smart">Smart</span><span class="text-accent" data-i18n="loan"> Loan</span></span>
+        <span>Smart <span class="text-accent">Loan</span></span>
       </a>
 
-      <nav class="col-span-2 row-start-2 flex h-11 items-stretch gap-6 text-sm font-medium text-muted md:col-span-1 md:col-start-2 md:row-start-1 md:h-[73px] md:gap-8" data-label="primaryNav">
-        <a href="#prediction" class="nav-item" aria-current="page"><span class="nav-label" data-i18n="prediction">Prediction</span></a>
-        <button type="button" class="nav-item" data-dialog="insights" aria-haspopup="dialog"><span class="nav-label" data-i18n="insights">Model Insights</span></button>
-        <button type="button" class="nav-item" data-dialog="about" aria-haspopup="dialog"><span class="nav-label" data-i18n="about">About</span></button>
+      <nav class="col-span-2 row-start-2 grid h-11 grid-cols-[4.5rem_6.25rem_2.75rem] items-stretch gap-6 text-sm font-medium text-muted md:col-span-1 md:col-start-2 md:row-start-1 md:h-[73px] md:gap-8" data-label="primaryNav">
+        <a href="#prediction" class="nav-item" aria-current="page"><span dir="auto" class="nav-label" data-i18n="prediction">Prediction</span></a>
+        <button type="button" class="nav-item" data-dialog="insights" aria-haspopup="dialog"><span dir="auto" class="nav-label" data-i18n="insights">Model Insights</span></button>
+        <button type="button" class="nav-item" data-dialog="about" aria-haspopup="dialog"><span dir="auto" class="nav-label" data-i18n="about">About</span></button>
       </nav>
 
       <div class="col-start-2 row-start-1 flex items-center gap-2 justify-self-end md:col-start-3">

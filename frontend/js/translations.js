@@ -1,8 +1,6 @@
 const messages = {
   en: {
     documentTitle: 'Smart Loan Prediction',
-    smart: 'Smart',
-    loan: ' Loan',
     primaryNav: 'Main navigation',
     prediction: 'Prediction',
     insights: 'Model Insights',
@@ -96,8 +94,6 @@ const messages = {
   },
   fa: {
     documentTitle: 'پیش‌بینی وام اسمارت',
-    smart: 'اسمارت',
-    loan: ' وام',
     primaryNav: 'ناوبری اصلی',
     prediction: 'پیش‌بینی',
     insights: 'دربارهٔ مدل',
