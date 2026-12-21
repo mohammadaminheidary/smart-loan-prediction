@@ -1,5 +1,6 @@
 import { stages } from './fields.js';
 import { createStepCurve } from './step-curve.js';
+import { initTouchScroll } from './touch-scroll.js';
 import { translate } from './translations.js';
 import { rangeWarning, validateStage } from './validation.js';
 
@@ -229,6 +230,7 @@ function createField(field) {
 export function initWizard() {
   const form = document.querySelector('#loan-form');
   const stageContent = document.querySelector('#stage-content');
+  const stopTouchScroll = initTouchScroll(stageContent);
   const fieldList = document.querySelector('#stage-fields');
   const stepNumber = document.querySelector('#step-number');
   const title = document.querySelector('#stage-title');
@@ -349,10 +351,12 @@ export function initWizard() {
   }
 
   function changeStage(stage) {
+    stopTouchScroll();
     activeStage = stage;
     render();
     stageContent.scrollTop = 0;
-    title.focus();
+    title.focus({ preventScroll: true });
+    title.scrollIntoView({ block: 'nearest' });
   }
 
   function clearActiveStage() {
@@ -382,13 +386,18 @@ export function initWizard() {
     if (activeStage < stages.length - 1) {
       changeStage(activeStage + 1);
     } else {
+      stopTouchScroll();
       formComplete = true;
       renderProgress();
-      stageContent.scrollTop = stageContent.scrollHeight;
+      stageContent.scrollTo({
+        top: stageContent.scrollHeight,
+        behavior: reducedMotion.matches ? 'instant' : 'smooth',
+      });
     }
   });
   form.addEventListener('reset', (event) => {
     event.preventDefault();
+    stopTouchScroll();
     clearActiveStage();
     renderProgress();
   });
