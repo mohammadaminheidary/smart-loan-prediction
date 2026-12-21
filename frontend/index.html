@@ -8,8 +8,13 @@
   <link rel="icon" type="image/svg+xml" href="./assets/icons/lucide/chart-no-axes-combined.svg">
   <script>
     try {
+      const root = document.documentElement;
       if (localStorage.getItem('smart-loan-theme') === 'light') {
-        document.documentElement.dataset.theme = 'light';
+        root.dataset.theme = 'light';
+      }
+      if (localStorage.getItem('smart-loan-language') === 'fa') {
+        root.lang = 'fa';
+        root.dir = 'rtl';
       }
     } catch {}
   </script>

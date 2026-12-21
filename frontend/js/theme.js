@@ -1,4 +1,4 @@
-export function initThemeToggle(button, renderTheme) {
+export function initThemeToggle(button, renderTheme, skipLanguageTransition) {
   const root = document.documentElement;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let selectedTheme = root.dataset.theme;
@@ -18,8 +18,9 @@ export function initThemeToggle(button, renderTheme) {
 
   button.addEventListener('click', () => {
     selectedTheme = selectedTheme === 'light' ? 'dark' : 'light';
+    const interruptedLanguage = skipLanguageTransition();
 
-    if (transition || !document.startViewTransition || reducedMotion.matches) {
+    if (transition || interruptedLanguage || !document.startViewTransition || reducedMotion.matches) {
       transition?.skipTransition();
       applyTheme();
       return;
@@ -47,5 +48,9 @@ export function initThemeToggle(button, renderTheme) {
     transition.finished.then(clearReveal, clearReveal);
   });
 
-  return () => transition?.skipTransition();
+  return () => {
+    if (!transition) return false;
+    transition.skipTransition();
+    return true;
+  };
 }

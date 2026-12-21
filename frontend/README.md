@@ -42,7 +42,7 @@ step. The form card has a shared height across steps and scrolls its contents
 when needed. **Complete Form** confirms valid entries on the last step locally.
 The prediction panel stays neutral.
 Applicant data lives in the form for the current page session. Only the theme
-preference is saved to local storage.
+and language preferences are saved to local storage.
 
 The notebook's validation checks drive the blocking rules. Credit score uses
 the notebook's 300–850 limits. The dataset's observed age (18–70), employment

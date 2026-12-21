@@ -12,7 +12,10 @@ const information = document.querySelector('#information');
 const predictionLink = document.querySelector('nav [href="#prediction"]');
 const dialogTitle = document.querySelector('#dialog-title');
 const dialogCopy = document.querySelector('#dialog-copy');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let dialogTrigger;
+let selectedLanguage = root.lang;
+let languageTransition;
 
 function renderTheme() {
   const light = root.dataset.theme === 'light';
@@ -29,16 +32,48 @@ function renderLanguage() {
   renderTheme();
 }
 
-const skipThemeTransition = initThemeToggle(themeToggle, renderTheme);
+function applyLanguage() {
+  if (root.lang === selectedLanguage) return;
+  root.lang = selectedLanguage;
+  renderLanguage();
+}
+
+function skipLanguageTransition() {
+  if (!languageTransition) return false;
+  languageTransition.skipTransition();
+  return true;
+}
+
+const skipThemeTransition = initThemeToggle(themeToggle, renderTheme, skipLanguageTransition);
 
 languageToggle.addEventListener('click', () => {
-  skipThemeTransition();
-  root.lang = root.lang === 'fa' ? 'en' : 'fa';
-  renderLanguage();
+  selectedLanguage = selectedLanguage === 'fa' ? 'en' : 'fa';
+  try {
+    localStorage.setItem('smart-loan-language', selectedLanguage);
+  } catch {
+    // Language switching still works when persistent storage is unavailable.
+  }
+
+  const interruptedTheme = skipThemeTransition();
+
+  if (skipLanguageTransition() || interruptedTheme || !document.startViewTransition || reducedMotion.matches) {
+    applyLanguage();
+    return;
+  }
+
+  root.dataset.languageTransition = '';
+  languageTransition = document.startViewTransition(applyLanguage);
+  languageTransition.ready.catch(() => {});
+  function clearLanguageTransition() {
+    languageTransition = undefined;
+    delete root.dataset.languageTransition;
+  }
+  languageTransition.finished.then(clearLanguageTransition, clearLanguageTransition);
 });
 
 document.querySelectorAll('[data-dialog]').forEach((button) => {
   button.addEventListener('click', () => {
+    skipLanguageTransition();
     dialogTrigger = button;
     const key = button.dataset.dialog;
     dialogTitle.textContent = translate(key);

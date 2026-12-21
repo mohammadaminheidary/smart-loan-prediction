@@ -413,6 +413,79 @@
 }
 @keyframes message-in { from { opacity: 0; } }
 
+/* Capture the dashboard as one image so the panels can swap without overlapping in motion. */
+:root[data-language-transition] {
+  view-transition-name: none;
+  --language-duration: 400ms;
+  --language-ease: cubic-bezier(.37, 0, .63, 1);
+  --language-shift: -10px;
+}
+
+:root[dir="rtl"][data-language-transition] { --language-shift: 10px; }
+:root[data-language-transition] main { view-transition-name: dashboard; }
+:root[data-language-transition]::view-transition { pointer-events: none; }
+
+:root[data-language-transition]::view-transition-group(dashboard) {
+  animation-duration: var(--language-duration);
+  animation-timing-function: var(--language-ease);
+}
+
+:root[data-language-transition]::view-transition-old(dashboard) {
+  animation: language-out var(--language-duration) ease-in both;
+}
+
+:root[data-language-transition]::view-transition-new(dashboard) {
+  animation: language-in var(--language-duration) ease-out both;
+}
+
+@keyframes language-out {
+  50%, to { opacity: 0; translate: var(--language-shift) 0; }
+}
+
+@keyframes language-in {
+  from, 30% { opacity: 0; translate: calc(-1 * var(--language-shift)) 0; }
+}
+
+/* Animate the labels inside their fixed navigation slots, keeping the links live. */
+:root[data-language-transition] .nav-label[data-i18n="prediction"] { view-transition-name: nav-prediction; }
+:root[data-language-transition] .nav-label[data-i18n="insights"] { view-transition-name: nav-insights; }
+:root[data-language-transition] .nav-label[data-i18n="about"] { view-transition-name: nav-about; }
+
+:root[data-language-transition]::view-transition-group(nav-prediction),
+:root[data-language-transition]::view-transition-group(nav-insights),
+:root[data-language-transition]::view-transition-group(nav-about) {
+  animation-duration: 300ms;
+  animation-timing-function: var(--language-ease);
+}
+
+::view-transition-old(nav-prediction), ::view-transition-new(nav-prediction),
+::view-transition-old(nav-insights), ::view-transition-new(nav-insights),
+::view-transition-old(nav-about), ::view-transition-new(nav-about) {
+  left: 50%;
+  inline-size: auto;
+  transform: translateX(-50%);
+}
+
+::view-transition-old(nav-prediction),
+::view-transition-old(nav-insights),
+::view-transition-old(nav-about) {
+  animation: nav-label-out 300ms ease-in both;
+}
+
+::view-transition-new(nav-prediction),
+::view-transition-new(nav-insights),
+::view-transition-new(nav-about) {
+  animation: nav-label-in 300ms ease-out both;
+}
+
+@keyframes nav-label-out {
+  50%, to { opacity: 0; translate: 0 -4px; }
+}
+
+@keyframes nav-label-in {
+  from, 30% { opacity: 0; translate: 0 4px; }
+}
+
 /* The page colors switch inside the reveal while the thumb animates above it. */
 :root[data-theme-reveal] :where(body, body *) {
   transition-duration: 0s !important;
