@@ -1,4 +1,5 @@
 import { createEmptyGauge } from './charts.js';
+import { initScrollIndicator } from './scroll-indicator.js';
 import { initThemeToggle } from './theme.js';
 import { translate, translateDocument } from './translations.js';
 import { initWizard } from './wizard.js';
@@ -81,6 +82,7 @@ document.querySelectorAll('[data-dialog]').forEach((button) => {
     predictionLink.removeAttribute('aria-current');
     button.dataset.active = '';
     information.showModal();
+    information.scrollTo({ top: 0, behavior: 'instant' });
   });
 });
 
@@ -95,3 +97,5 @@ window.addEventListener('pagehide', (event) => {
 });
 
 renderLanguage();
+initScrollIndicator(document.scrollingElement, document.querySelector('#page-scroll-indicator'));
+initScrollIndicator(document.querySelector('#stage-content'), document.querySelector('#stage-scroll-indicator'));
