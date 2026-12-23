@@ -2,8 +2,7 @@ import { ArcElement, Chart, DoughnutController } from 'chart.js';
 
 Chart.register(DoughnutController, ArcElement);
 
-export function createEmptyGauge(canvas) {
-  // One segment draws the neutral track. It carries no prediction value.
+export function createGauge(canvas) {
   const chart = new Chart(canvas, {
     type: 'doughnut',
     data: { labels: [], datasets: [{ data: [1], borderWidth: 0, borderRadius: 8 }] },
@@ -19,10 +18,14 @@ export function createEmptyGauge(canvas) {
   });
 
   return {
-    update(label) {
-      chart.data.labels[0] = label;
-      chart.data.datasets[0].backgroundColor = getComputedStyle(canvas)
-        .getPropertyValue('--gauge-track').trim();
+    update(probability, approvalLabel, remainingLabel) {
+      const style = getComputedStyle(canvas);
+      const track = style.getPropertyValue('--gauge-track').trim();
+      const accent = style.getPropertyValue('--accent').trim();
+      const [dataset] = chart.data.datasets;
+      chart.data.labels = probability === undefined ? [approvalLabel] : [approvalLabel, remainingLabel];
+      dataset.data = probability === undefined ? [1] : [probability, 1 - probability];
+      dataset.backgroundColor = probability === undefined ? [track] : [accent, track];
       chart.update('none');
     },
     destroy() {

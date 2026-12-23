@@ -1,10 +1,12 @@
+import { requestPrediction } from './api.js';
 import { stages } from './fields.js';
 import { createStepCurve } from './step-curve.js';
 import { initTouchScroll } from './touch-scroll.js';
-import { translate } from './translations.js';
-import { rangeWarning, validateStage } from './validation.js';
+import { formatNumber, translate } from './translations.js';
+import { rangeWarning, roundModelRatio, validateStage } from './validation.js';
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const PAYMENT_RATIO_DIVISOR = 3; // Matches the model's training data.
 
 function createStepper(container) {
   const items = stages.map(({ fields, icon }) => {
@@ -186,14 +188,20 @@ function createField(field) {
       optionLabels.push(caption);
     });
   } else {
-    control = document.createElement(field.type === 'select' ? 'select' : 'input');
+    const element = field.type === 'select' ? 'select' : field.type === 'computed' ? 'output' : 'input';
+    control = document.createElement(element);
     control.id = field.name;
-    control.name = field.name;
     control.className = 'field-control';
-    control.required = true;
+    if (field.type === 'computed') {
+      control.classList.add('flex', 'items-center', 'text-muted');
+      control.setAttribute('for', 'loan_amount annual_income');
+    } else {
+      control.name = field.name;
+      control.required = true;
+      inputs.push(control);
+    }
     label.htmlFor = control.id;
     frame.append(control);
-    inputs.push(control);
   }
 
   if (field.type === 'select') {
@@ -227,7 +235,7 @@ function createField(field) {
   return { wrapper, label, control, inputs, optionLabels, message, numberButtons };
 }
 
-export function initWizard() {
+export function initWizard(result) {
   const form = document.querySelector('#loan-form');
   const stageContent = document.querySelector('#stage-content');
   const stopTouchScroll = initTouchScroll(stageContent);
@@ -237,10 +245,12 @@ export function initWizard() {
   const description = document.querySelector('#stage-description');
   const debtToIncome = document.querySelector('#debt-to-income');
   const loanToIncome = document.querySelector('#loan-to-income');
-  const completion = document.querySelector('#form-completion');
+  const modelField = document.querySelector('#model-field');
+  const model = document.querySelector('#prediction-model');
   const reset = document.querySelector('#reset');
   const back = document.querySelector('#back');
   const next = document.querySelector('#next');
+  const cancel = document.querySelector('#cancel-prediction');
   const nextLabel = document.querySelector('#next-label');
   const nextIcon = next.querySelector('[data-icon]');
   const renderStepper = createStepper(document.querySelector('#stepper'));
@@ -248,12 +258,16 @@ export function initWizard() {
   const stageControls = stages.map(({ fields }) => new Map(
     fields.map((field) => [field.name, createField(field)]),
   ));
-  const allControls = stageControls.flatMap((controls) => [...controls]);
+  const inputControls = stageControls
+    .flatMap((controls) => [...controls])
+    .filter(([, { inputs }]) => inputs.length);
+  const fields = stages.flatMap((stage) => stage.fields);
   let activeStage = 0;
-  let formComplete = false;
+  let prediction = { status: 'idle' };
+  let pending;
 
   function readValues() {
-    return new Map(allControls.map(([name, { inputs }]) => {
+    return new Map(inputControls.map(([name, { inputs }]) => {
       const input = inputs.find((element) => element.type !== 'radio' || element.checked);
       return [name, {
         raw: input?.value ?? '',
@@ -266,8 +280,9 @@ export function initWizard() {
   function renderIncomeRatio(output, key, ratio, observed) {
     const available = Number.isFinite(ratio);
     output.hidden = !available;
-    const warning = available && rangeWarning({ observed }, { value: ratio });
-    const label = available ? translate(key, { ratio }, 'percent') : '';
+    const modelRatio = available ? roundModelRatio(ratio) : NaN;
+    const warning = available && rangeWarning({ observed }, { value: modelRatio });
+    const label = available ? translate(key, { ratio: modelRatio }, 'percent') : '';
     const text = warning ? `${label} ${translate(warning.key, warning.params, 'percent')}` : label;
     if (output.value !== text) output.value = text;
   }
@@ -277,10 +292,31 @@ export function initWizard() {
     const controls = stageControls[activeStage];
     const values = readValues();
     const errors = new Map(stages.flatMap((entry) => [...validateStage(entry, values)]));
+    const number = (name) => errors.get(name) ? NaN : values.get(name).value;
+    const income = number('annual_income');
+    function incomeRatio(field) {
+      const amount = number(field);
+      if (!Number.isFinite(amount) || !Number.isFinite(income)) return NaN;
+      const ratio = amount / income;
+      if (Number.isFinite(ratio)) return ratio;
+      errors.set(field, { key: 'ratioOverflow' });
+      return NaN;
+    }
+    const debtRatio = incomeRatio('current_debt');
+    const loanRatio = incomeRatio('loan_amount');
+    const paymentRatio = roundModelRatio(loanRatio / PAYMENT_RATIO_DIVISOR);
+    values.set('payment_to_income_ratio', { value: paymentRatio });
+    if (!Number.isFinite(paymentRatio)) errors.set('payment_to_income_ratio', { key: 'required' });
+
     const counts = stages.map(({ fields }) => fields.filter(({ name }) => !errors.get(name)).length);
 
     stage.fields.forEach((field) => {
       const { control, message } = controls.get(field.name);
+      const computed = field.type === 'computed';
+      if (computed) {
+        const text = Number.isFinite(paymentRatio) ? formatNumber(paymentRatio, 'percent') : '—';
+        if (control.value !== text) control.value = text;
+      }
       const error = errors.get(field.name);
       const showError = touched.has(field.name) && Boolean(error);
       const warning = !error && rangeWarning(field, values.get(field.name));
@@ -288,24 +324,24 @@ export function initWizard() {
       if (showError) control.setAttribute('aria-invalid', 'true');
       else control.removeAttribute('aria-invalid');
 
-      const text = feedback ? translate(feedback.key, feedback.params) : '';
+      const text = feedback ? translate(feedback.key, feedback.params, computed ? 'percent' : 'decimal') : '';
       if (message.textContent !== text) {
         message.className = text ? `field-message ${showError ? 'text-error' : 'text-accent'}` : '';
         message.textContent = text;
       }
     });
 
-    const number = (name) => errors.get(name) ? NaN : values.get(name).value;
-    const income = number('annual_income');
-    const debtRatio = stage.key === 'financial' ? number('current_debt') / income : NaN;
-    const loanRatio = stage.key === 'loanRequest' ? number('loan_amount') / income : NaN;
-    renderIncomeRatio(debtToIncome, 'debtToIncome', debtRatio);
-    renderIncomeRatio(loanToIncome, 'loanToIncome', loanRatio, [0.008, 2.001]);
+    renderIncomeRatio(debtToIncome, 'debtToIncome', stage.key === 'financial' ? debtRatio : NaN, [0.002, 0.8]);
+    renderIncomeRatio(loanToIncome, 'loanToIncome', stage.key === 'loanRequest' ? loanRatio : NaN, [0.008, 2.001]);
 
-    const completeText = formComplete ? translate('formComplete') : '';
-    if (completion.textContent !== completeText) completion.textContent = completeText;
-    next.disabled = counts[activeStage] !== stage.fields.length;
-    renderStepper(activeStage, counts, formComplete);
+    next.hidden = Boolean(pending);
+    cancel.hidden = !pending;
+    const final = activeStage === stages.length - 1;
+    next.disabled = Boolean(pending) || (final
+      ? stages.some(({ fields }, index) => counts[index] !== fields.length)
+      : counts[activeStage] !== stage.fields.length);
+    renderStepper(activeStage, counts, prediction.status === 'success');
+    return values;
   }
 
   function render() {
@@ -335,7 +371,7 @@ export function initWizard() {
         options.forEach(({ label }, index) => {
           control.options[index + 1].textContent = translate(label);
         });
-      } else {
+      } else if (type !== 'computed') {
         control.placeholder = translate(`${name}Placeholder`);
       }
     });
@@ -344,6 +380,7 @@ export function initWizard() {
     const isFinal = activeStage === stages.length - 1;
     reset.hidden = !isPersonal;
     back.hidden = isPersonal;
+    modelField.hidden = !isFinal;
     nextLabel.textContent = translate(isFinal ? 'finish' : 'next');
     nextIcon.dataset.icon = isFinal ? 'check' : 'arrow-right';
     nextIcon.classList.toggle('directional-icon', !isFinal);
@@ -360,7 +397,7 @@ export function initWizard() {
   }
 
   function clearActiveStage() {
-    formComplete = false;
+    clearPrediction();
     stageControls[activeStage].forEach(({ inputs }, name) => {
       inputs.forEach((input) => {
         if (input.type === 'radio') input.checked = false;
@@ -372,28 +409,73 @@ export function initWizard() {
 
   function updateField(event) {
     if (!stageControls[activeStage].has(event.target.name)) return;
-    if (event.type === 'input') formComplete = false;
+    if (event.type === 'focusout' && touched.has(event.target.name)) return;
+    if (event.type === 'input') clearPrediction();
     touched.add(event.target.name);
     renderProgress();
+  }
+
+  function setPrediction(state) {
+    prediction = state;
+    result.render(state);
+  }
+
+  function clearPrediction(status = 'idle') {
+    pending?.abort();
+    pending = undefined;
+    if (prediction.status !== status) setPrediction({ status });
+  }
+
+  async function predict(values) {
+    const application = Object.fromEntries(fields.map(({ name, type }) => {
+      const input = values.get(name);
+      if (type === 'select') return [name, input.raw];
+      if (type === 'radio') return [name, Number(input.raw)];
+      return [name, input.value];
+    }));
+    const controller = new AbortController();
+    const submittedFromOption = model === document.activeElement;
+    pending = controller;
+    setPrediction({ status: 'loading' });
+    renderProgress();
+    if (!submittedFromOption) cancel.focus({ preventScroll: true });
+
+    let state;
+    try {
+      const data = await requestPrediction(application, model.value, controller.signal);
+      state = { status: 'success', data };
+    } catch (error) {
+      state = { status: 'error', error: error.key ?? 'errorPrediction' };
+    }
+    if (pending !== controller) return;
+    const moveFocus = cancel === document.activeElement || document.body === document.activeElement;
+    pending = undefined;
+    setPrediction(state);
+    renderProgress();
+    if (moveFocus) result.focus();
   }
 
   form.addEventListener('input', updateField);
   form.addEventListener('focusout', updateField);
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    renderProgress();
+    const values = renderProgress();
     if (next.disabled) return;
     if (activeStage < stages.length - 1) {
       changeStage(activeStage + 1);
     } else {
       stopTouchScroll();
-      formComplete = true;
-      renderProgress();
-      stageContent.scrollTo({
-        top: stageContent.scrollHeight,
-        behavior: reducedMotion.matches ? 'instant' : 'smooth',
-      });
+      void predict(values);
     }
+  });
+  model.addEventListener('change', () => {
+    clearPrediction();
+    renderProgress();
+  });
+  cancel.addEventListener('click', () => {
+    clearPrediction('cancelled');
+    renderProgress();
+    next.focus();
   });
   form.addEventListener('reset', (event) => {
     event.preventDefault();
@@ -404,6 +486,16 @@ export function initWizard() {
   back.addEventListener('click', () => {
     clearActiveStage();
     changeStage(activeStage - 1);
+  });
+  window.addEventListener('pagehide', (event) => {
+    if (!pending) return;
+    if (event.persisted) {
+      clearPrediction();
+      renderProgress();
+    } else {
+      pending.abort();
+      pending = undefined;
+    }
   });
 
   return render;

@@ -13,7 +13,7 @@ const personalFields = [
 const financialFields = [
   { name: 'annual_income', type: 'number', min: 0, positive: true, observed: [15000, 250000] },
   { name: 'savings_assets', type: 'number', min: 0, observed: [0, 300000] },
-  { name: 'current_debt', type: 'number', min: 0, observed: [60, 163344] },
+  { name: 'current_debt', type: 'number', min: 0, observed: [76, 163344] },
   {
     name: 'defaults_on_file',
     type: 'radio',
@@ -36,8 +36,8 @@ const loanRequestFields = [
       .map((value) => ({ value, label: value })),
   },
   { name: 'loan_amount', type: 'number', min: 0, positive: true, observed: [500, 100000] },
-  { name: 'interest_rate', type: 'number', min: 0, observed: [6, 23] },
-  { name: 'payment_to_income_ratio', type: 'number', min: 0, increment: 0.001, observed: [0.003, 0.667] },
+  { name: 'interest_rate', type: 'number', min: 0, observed: [6.02, 23] },
+  { name: 'payment_to_income_ratio', type: 'computed', min: 0, observed: [0.003, 0.667] },
 ];
 
 export const stages = [

@@ -5,10 +5,10 @@ const messages = {
     prediction: 'Prediction',
     insights: 'Model Insights',
     about: 'About',
-    insightsCopy: 'This preview includes the full application form. Model results will be available in a later update.',
-    aboutCopy: 'Smart Loan is a loan eligibility dashboard. The information you enter stays in this tab during this preview.',
+    insightsCopy: 'You can run the baseline neural network, either tuned model, or compare all three. Each model applies a 50% threshold to its own approval probability.',
+    aboutCopy: 'Smart Loan estimates loan eligibility. When you request a prediction, the dashboard sends the application to the prediction service.',
     pageTitle: 'Loan eligibility prediction',
-    subtitle: 'Estimate your eligibility using our machine learning model.',
+    subtitle: 'Estimate your eligibility using trained machine learning models.',
     applicant: 'Applicant Details',
     steps: 'Application steps',
     stepNumber: ({ step, total }) => `Step ${step} of ${total}`,
@@ -18,7 +18,7 @@ const messages = {
     financial: 'Financial & Credit',
     financialDescription: 'Enter your income, assets, debt, and recent credit activity.',
     loanRequest: 'Loan Request',
-    loanRequestDescription: 'Enter your loan details. Use a decimal for the payment-to-income ratio (e.g. 0.05 for 5%).',
+    loanRequestDescription: 'The payment-to-income ratio is estimated from the loan amount divided by three times annual income, following the training data.',
     age: 'Age',
     agePlaceholder: 'Enter age',
     decrease: ({ field }) => `Decrease ${field}`,
@@ -65,18 +65,37 @@ const messages = {
     loan_amountPlaceholder: 'Enter amount',
     interest_rate: 'Interest Rate (%)',
     interest_ratePlaceholder: 'Enter rate',
-    payment_to_income_ratio: 'Payment-to-Income Ratio',
-    payment_to_income_ratioPlaceholder: 'e.g. 0.05',
+    payment_to_income_ratio: 'Payment-to-Income Ratio (estimated)',
     loanToIncome: ({ ratio }) => `Loan-to-income ratio (${ratio})`,
     reset: 'Reset',
     back: 'Back',
     next: 'Next',
-    finish: 'Complete Form',
-    formComplete: 'Form complete. Your entries stay in this tab.',
+    finish: 'Predict',
+    modelLabel: 'Prediction model',
+    baseline: 'Baseline neural network',
+    tuned_joblib: 'Tuned neural network (Joblib)',
+    tuned_npz: 'Tuned neural network (NPZ)',
+    compareAll: 'Compare all models',
+    cancelPrediction: 'Cancel prediction',
     result: 'Prediction Result',
     probability: 'Approval probability',
     unavailable: 'Unavailable',
-    emptyResult: 'Predictions are unavailable in this preview.',
+    unavailableProbability: 'Approval probability unavailable',
+    remainingProbability: 'Rejection probability',
+    emptyResult: 'Complete the application to see a prediction.',
+    loadingPrediction: 'Calculating prediction…',
+    successPrediction: 'Prediction complete.',
+    cancelledPrediction: 'Prediction cancelled.',
+    timeoutPrediction: 'The prediction request timed out. Please try again.',
+    unavailablePrediction: 'The prediction service or selected model is unavailable. Please try again.',
+    invalidApplication: 'The service could not use these entries. Review the application and try again.',
+    errorPrediction: 'The prediction could not be loaded. Please try again.',
+    predictedApproved: 'Predicted class · Approved',
+    predictedDeclined: 'Predicted class · Declined',
+    modelThreshold: ({ threshold }) => `Approval threshold ${threshold}`,
+    debtToIncomeLabel: 'Debt-to-income ratio',
+    loanToIncomeLabel: 'Loan-to-income ratio',
+    resultRange: ({ field, min, max }) => `${field} is outside the training range (${min}–${max}).`,
     decisionSupport: 'For decision support only. Your lender makes the final decision.',
     required: 'This field is required.',
     number: 'Enter a valid number.',
@@ -85,6 +104,7 @@ const messages = {
     minimum: ({ min }) => `Enter ${min} or more.`,
     scoreRange: ({ min, max }) => `Enter a score from ${min} to ${max}.`,
     employmentTooLong: 'Years employed cannot exceed your age.',
+    ratioOverflow: 'The amount is too large relative to annual income.',
     invalidOption: 'Select one of the listed options.',
     observedRange: ({ min, max }) => `Outside the model dataset range (${min}–${max}).`,
     lightMode: 'Switch to light mode',
@@ -98,10 +118,10 @@ const messages = {
     prediction: 'پیش‌بینی',
     insights: 'دربارهٔ مدل',
     about: 'درباره',
-    insightsCopy: 'این نسخهٔ آزمایشی شامل فرم کامل درخواست وام است. نتایج مدل در به‌روزرسانی بعدی اضافه می‌شوند.',
-    aboutCopy: 'اسمارت وام داشبوردی برای برآورد شرایط دریافت وام است. در این نسخهٔ آزمایشی، اطلاعات واردشده در همین زبانه باقی می‌ماند.',
+    insightsCopy: 'می‌توانید شبکهٔ عصبی پایه یا یکی از دو مدل تنظیم‌شده را اجرا کنید یا هر سه را مقایسه کنید. هر مدل آستانهٔ ۵۰٪ را برای احتمال تأیید خود به‌کار می‌برد.',
+    aboutCopy: 'اسمارت وام شرایط دریافت وام را برآورد می‌کند. با درخواست پیش‌بینی، داشبورد اطلاعات فرم را به سرویس پیش‌بینی می‌فرستد.',
     pageTitle: 'پیش‌بینی شرایط دریافت وام',
-    subtitle: 'با مدل یادگیری ماشین ما، شانس دریافت وام خود را برآورد کنید.',
+    subtitle: 'با مدل‌های آموزش‌دیدهٔ یادگیری ماشین، شانس دریافت وام خود را برآورد کنید.',
     applicant: 'مشخصات متقاضی',
     steps: 'مراحل درخواست',
     stepNumber: ({ step, total }) => `مرحلهٔ ${step} از ${total}`,
@@ -111,7 +131,7 @@ const messages = {
     financial: 'اطلاعات مالی و اعتباری',
     financialDescription: 'درآمد، دارایی، بدهی و سوابق اعتباری خود را وارد کنید. اعداد را با رقم‌های لاتین وارد کنید.',
     loanRequest: 'درخواست وام',
-    loanRequestDescription: 'جزئیات وام را با رقم‌های لاتین وارد کنید. نسبت قسط به درآمد را به‌صورت اعشاری بنویسید (مثلاً 0.05 برای ۵٪).',
+    loanRequestDescription: 'نسبت قسط به درآمد بر اساس الگوی داده‌های آموزش، از تقسیم مبلغ وام بر سه برابر درآمد سالانه برآورد می‌شود.',
     age: 'سن',
     agePlaceholder: 'سن را وارد کنید',
     decrease: ({ field }) => `کاهش ${field}`,
@@ -158,18 +178,37 @@ const messages = {
     loan_amountPlaceholder: 'مبلغ را وارد کنید',
     interest_rate: 'نرخ بهره (٪)',
     interest_ratePlaceholder: 'نرخ را وارد کنید',
-    payment_to_income_ratio: 'نسبت قسط به درآمد',
-    payment_to_income_ratioPlaceholder: 'مثلاً 0.05',
+    payment_to_income_ratio: 'نسبت قسط به درآمد (برآوردی)',
     loanToIncome: ({ ratio }) => `نسبت مبلغ وام به درآمد (${ratio})`,
     reset: 'پاک کردن',
     back: 'قبلی',
     next: 'بعدی',
-    finish: 'تکمیل فرم',
-    formComplete: 'فرم تکمیل شد. اطلاعات واردشده در همین زبانه باقی می‌ماند.',
+    finish: 'پیش‌بینی',
+    modelLabel: 'مدل پیش‌بینی',
+    baseline: 'شبکهٔ عصبی پایه',
+    tuned_joblib: 'شبکهٔ عصبی تنظیم‌شده (Joblib)',
+    tuned_npz: 'شبکهٔ عصبی تنظیم‌شده (NPZ)',
+    compareAll: 'مقایسهٔ همهٔ مدل‌ها',
+    cancelPrediction: 'لغو پیش‌بینی',
     result: 'نتیجهٔ پیش‌بینی',
     probability: 'احتمال تأیید وام',
     unavailable: 'در دسترس نیست',
-    emptyResult: 'پیش‌بینی در این نسخهٔ آزمایشی در دسترس نیست.',
+    unavailableProbability: 'احتمال تأیید وام در دسترس نیست',
+    remainingProbability: 'احتمال رد وام',
+    emptyResult: 'برای مشاهدهٔ پیش‌بینی، فرم درخواست را تکمیل کنید.',
+    loadingPrediction: 'در حال محاسبهٔ پیش‌بینی…',
+    successPrediction: 'پیش‌بینی انجام شد.',
+    cancelledPrediction: 'پیش‌بینی لغو شد.',
+    timeoutPrediction: 'زمان درخواست پیش‌بینی به پایان رسید. دوباره تلاش کنید.',
+    unavailablePrediction: 'سرویس پیش‌بینی یا مدل انتخاب‌شده در دسترس نیست. دوباره تلاش کنید.',
+    invalidApplication: 'سرویس نتوانست از این اطلاعات استفاده کند. فرم را بررسی کنید و دوباره تلاش کنید.',
+    errorPrediction: 'دریافت پیش‌بینی ممکن نشد. دوباره تلاش کنید.',
+    predictedApproved: 'کلاس پیش‌بینی‌شده · تأیید',
+    predictedDeclined: 'کلاس پیش‌بینی‌شده · رد',
+    modelThreshold: ({ threshold }) => `آستانهٔ تأیید ${threshold}`,
+    debtToIncomeLabel: 'نسبت بدهی به درآمد',
+    loanToIncomeLabel: 'نسبت مبلغ وام به درآمد',
+    resultRange: ({ field, min, max }) => `${field} خارج از بازهٔ آموزش است (از ${min} تا ${max}).`,
     decisionSupport: 'این ابزار به تصمیم‌گیری کمک می‌کند. تصمیم نهایی با وام‌دهنده است.',
     required: 'تکمیل این فیلد الزامی است.',
     number: 'یک عدد معتبر وارد کنید.',
@@ -178,6 +217,7 @@ const messages = {
     minimum: ({ min }) => `عدد ${min} یا بیشتر وارد کنید.`,
     scoreRange: ({ min, max }) => `امتیازی بین ${min} و ${max} وارد کنید.`,
     employmentTooLong: 'سال‌های اشتغال نمی‌تواند بیشتر از سن شما باشد.',
+    ratioOverflow: 'این مبلغ نسبت به درآمد سالانه بیش از حد بزرگ است.',
     invalidOption: 'یکی از گزینه‌های فهرست را انتخاب کنید.',
     observedRange: ({ min, max }) => `خارج از بازهٔ داده‌های مدل (از ${min} تا ${max}).`,
     lightMode: 'تغییر به حالت روشن',
@@ -187,17 +227,30 @@ const messages = {
   },
 };
 
-export function translate(key, params = {}, style = 'decimal') {
+const numberFormats = new Map();
+
+export function formatNumber(value, style = 'decimal') {
   const language = document.documentElement.lang;
-  const message = messages[language][key];
+  const key = `${language}:${style}`;
+  let formatter = numberFormats.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(language, {
+      style,
+      maximumFractionDigits: style === 'percent' ? 2 : 3,
+    });
+    numberFormats.set(key, formatter);
+  }
+  return formatter.format(value);
+}
+
+export function translate(key, params = {}, style = 'decimal') {
+  const localized = messages[document.documentElement.lang];
+  if (!Object.hasOwn(localized, key)) return undefined;
+  const message = localized[key];
   if (typeof message !== 'function') return message;
-  const format = new Intl.NumberFormat(language, {
-    style,
-    maximumFractionDigits: style === 'percent' ? 2 : 3,
-  });
   return message(Object.fromEntries(
     Object.entries(params).map(([name, value]) => [
-      name, typeof value === 'number' ? format.format(value) : value,
+      name, typeof value === 'number' ? formatNumber(value, style) : value,
     ]),
   ));
 }

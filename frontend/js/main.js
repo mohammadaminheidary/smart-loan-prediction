@@ -1,4 +1,4 @@
-import { createEmptyGauge } from './charts.js';
+import { initPredictionResult } from './results.js';
 import { initScrollIndicator } from './scroll-indicator.js';
 import { initThemeToggle } from './theme.js';
 import { translate, translateDocument } from './translations.js';
@@ -7,8 +7,8 @@ import { initWizard } from './wizard.js';
 const root = document.documentElement;
 const themeToggle = document.querySelector('#theme-toggle');
 const languageToggle = document.querySelector('#language-toggle');
-const gauge = createEmptyGauge(document.querySelector('#gauge'));
-const renderWizard = initWizard();
+const predictionResult = initPredictionResult();
+const renderWizard = initWizard(predictionResult);
 const information = document.querySelector('#information');
 const predictionLink = document.querySelector('nav [href="#prediction"]');
 const dialogTitle = document.querySelector('#dialog-title');
@@ -21,7 +21,7 @@ let languageTransition;
 function renderTheme() {
   const light = root.dataset.theme === 'light';
   themeToggle.setAttribute('aria-label', translate(light ? 'darkMode' : 'lightMode'));
-  gauge.update(translate('unavailable'));
+  predictionResult.render();
 }
 
 function renderLanguage() {
@@ -93,7 +93,7 @@ information.addEventListener('close', () => {
 });
 
 window.addEventListener('pagehide', (event) => {
-  if (!event.persisted) gauge.destroy();
+  if (!event.persisted) predictionResult.destroy();
 });
 
 renderLanguage();

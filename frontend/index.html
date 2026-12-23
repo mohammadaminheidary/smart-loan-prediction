@@ -77,7 +77,18 @@
                 <div id="stage-fields" class="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2 sm:gap-y-0"></div>
                 <output id="debt-to-income" for="annual_income current_debt" class="mb-2 block text-xs leading-relaxed text-muted" hidden></output>
                 <output id="loan-to-income" for="annual_income loan_amount" class="mb-2 block text-xs leading-relaxed text-muted" hidden></output>
-                <p id="form-completion" class="text-sm leading-relaxed text-success" role="status"></p>
+                <div id="model-field" class="mt-3 mb-2" hidden>
+                  <label for="prediction-model" class="mb-1.5 block text-sm font-medium" data-i18n="modelLabel">Prediction model</label>
+                  <div class="field-frame relative">
+                    <select id="prediction-model" class="field-control appearance-none pe-8">
+                      <option value="baseline" data-i18n="baseline">Baseline neural network</option>
+                      <option value="tuned_joblib" data-i18n="tuned_joblib">Tuned neural network (Joblib)</option>
+                      <option value="tuned_npz" data-i18n="tuned_npz">Tuned neural network (NPZ)</option>
+                      <option value="all" data-i18n="compareAll">Compare all models</option>
+                    </select>
+                    <span data-icon="chevron-down" class="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true"></span>
+                  </div>
+                </div>
               </div>
               <div id="stage-scroll-indicator" class="scroll-indicator absolute inset-y-1 end-0" aria-hidden="true">
                 <div class="scroll-indicator-thumb"></div>
@@ -97,6 +108,9 @@
                 <span id="next-label">Next</span>
                 <span data-icon="arrow-right" class="directional-icon size-4" aria-hidden="true"></span>
               </button>
+              <button id="cancel-prediction" type="button" class="secondary-button ms-auto" hidden>
+                <span data-i18n="cancelPrediction">Cancel prediction</span>
+              </button>
             </div>
           </form>
         </div>
@@ -105,21 +119,25 @@
       <section aria-labelledby="result-title" class="panel page-enter flex min-w-0 flex-col [--enter-delay:180ms]">
         <div class="panel-heading flex items-center gap-2.5">
           <span data-icon="gauge" class="size-5 shrink-0 text-muted" aria-hidden="true"></span>
-          <h2 id="result-title" class="text-lg font-semibold ltr:tracking-tight sm:text-xl" data-i18n="result">Prediction Result</h2>
+          <h2 id="result-title" tabindex="-1" class="text-lg font-semibold ltr:tracking-tight sm:text-xl" data-i18n="result">Prediction Result</h2>
         </div>
 
         <div class="flex flex-1 flex-col items-center justify-center px-5 pt-9 pb-10 text-center sm:px-7 sm:py-12">
-          <figure class="w-full">
+          <h3 id="result-model" class="mb-4 text-base font-semibold" hidden></h3>
+          <figure id="single-result" class="w-full">
             <div class="relative mx-auto w-full max-w-[280px]">
               <div class="gauge-canvas" aria-hidden="true"><canvas id="gauge"></canvas></div>
-              <span class="absolute inset-x-0 bottom-0 text-5xl leading-none font-medium" aria-hidden="true">—</span>
+              <span id="gauge-value" class="absolute inset-x-0 bottom-0 text-4xl leading-none font-medium sm:text-5xl" dir="auto">—</span>
             </div>
             <figcaption class="mt-4 text-sm font-medium text-muted">
-              <span data-i18n="probability">Approval probability</span>
-              <span class="sr-only" data-i18n="unavailable">Unavailable</span>
+              <span id="gauge-caption">Approval probability</span>
             </figcaption>
           </figure>
-          <p class="mx-auto mt-7 max-w-[30ch] text-sm leading-relaxed text-muted" data-i18n="emptyResult">Predictions are unavailable in this preview.</p>
+          <p id="single-class" class="mt-5 text-sm font-semibold" hidden></p>
+          <p id="single-threshold" class="mt-1 text-xs text-muted" hidden></p>
+          <ul id="comparison" class="w-full divide-y divide-line text-start" hidden></ul>
+          <p id="result-status" class="mx-auto mt-7 max-w-[35ch] text-sm leading-relaxed text-muted" role="status"></p>
+          <ul id="prediction-warnings" class="mt-4 w-full list-disc space-y-1 ps-5 text-start text-xs leading-relaxed text-accent" hidden></ul>
         </div>
 
         <p class="border-t border-line px-4 py-4 text-center text-xs leading-relaxed text-muted sm:px-7 sm:py-5" data-i18n="decisionSupport">
