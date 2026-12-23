@@ -1,5 +1,7 @@
 const MODEL_IDS = ['baseline', 'tuned_joblib', 'tuned_npz'];
-const REQUEST_TIMEOUT_MS = 5000;
+const apiOrigin = import.meta.env.VITE_PREDICTION_API_ORIGIN || '';
+// A hosted service may take a minute to start after being idle.
+const REQUEST_TIMEOUT_MS = apiOrigin ? 90000 : 5000;
 
 function validResult(result, modelId) {
   return result?.model_id === modelId
@@ -25,7 +27,7 @@ export class PredictionError extends Error {
 export async function requestPrediction(application, modelId, signal) {
   const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
   try {
-    const response = await fetch('/api/predict', {
+    const response = await fetch(`${apiOrigin}/api/predict`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ model_id: modelId, application }),

@@ -1,5 +1,5 @@
 import { ratioRanges, stages } from './fields.js';
-import { requestPrediction } from './mock-prediction.js';
+import { requestPrediction } from './prediction-provider.js';
 import { enableNumberHold } from './number-hold.js';
 import { initNumberInput, readNumber } from './number-input.js';
 import { createStepCurve } from './step-curve.js';

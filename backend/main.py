@@ -8,6 +8,7 @@ from time import perf_counter
 from anyio import CapacityLimiter, to_thread
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from threadpoolctl import threadpool_limits
 
@@ -40,6 +41,14 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Smart Loan Prediction", lifespan=lifespan)
+pages_origin = os.environ.get("SMART_LOAN_PAGES_ORIGIN")
+if pages_origin:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[pages_origin],
+        allow_methods=["POST"],
+        allow_headers=["Content-Type"],
+    )
 
 
 @app.exception_handler(RequestValidationError)

@@ -1,3 +1,5 @@
+import { livePredictions } from './prediction-provider.js';
+
 const messages = {
   en: {
     documentTitle: 'Smart Loan Prediction',
@@ -226,6 +228,23 @@ const messages = {
     close: 'بستن',
   },
 };
+
+if (livePredictions) {
+  Object.assign(messages.en, {
+    subtitle: 'Try the trained models with sample application data.',
+    insightsCopy: 'Choose a trained model or compare all three. Each uses a 50% approval threshold.',
+    aboutCopy: 'When you select Predict, your entries are sent to the prediction service. Use sample values for this demo.',
+    loadingPrediction: 'Waiting for the prediction service…',
+    successPrediction: 'Prediction complete.',
+  });
+  Object.assign(messages.fa, {
+    subtitle: 'مدل‌های آموزش‌دیده را با داده‌های نمونه امتحان کنید.',
+    insightsCopy: 'یک مدل آموزش‌دیده را انتخاب کنید یا هر سه را مقایسه کنید. آستانهٔ تأیید هر مدل ۵۰٪ است.',
+    aboutCopy: 'با انتخاب «پیش‌بینی»، اطلاعات فرم به سرویس پیش‌بینی ارسال می‌شود. برای این نسخهٔ نمایشی از داده‌های نمونه استفاده کنید.',
+    loadingPrediction: 'در انتظار پاسخ سرویس پیش‌بینی…',
+    successPrediction: 'پیش‌بینی انجام شد.',
+  });
+}
 
 const numberFormats = new Map();
 
