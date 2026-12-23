@@ -1,3 +1,9 @@
+export const ratioRanges = {
+  debt_to_income_ratio: [0.002, 0.8],
+  loan_to_income_ratio: [0.008, 2.001],
+  payment_to_income_ratio: [0.003, 0.667],
+};
+
 const personalFields = [
   { name: 'age', type: 'number', min: 18, integer: true, observed: [18, 70] },
   {
@@ -37,7 +43,7 @@ const loanRequestFields = [
   },
   { name: 'loan_amount', type: 'number', min: 0, positive: true, observed: [500, 100000] },
   { name: 'interest_rate', type: 'number', min: 0, observed: [6.02, 23] },
-  { name: 'payment_to_income_ratio', type: 'computed', min: 0, observed: [0.003, 0.667] },
+  { name: 'payment_to_income_ratio', type: 'computed', min: 0, observed: ratioRanges.payment_to_income_ratio },
 ];
 
 export const stages = [
