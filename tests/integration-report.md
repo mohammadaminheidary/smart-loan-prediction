@@ -73,7 +73,7 @@ python -m pytest -q -s tests
 python -m tests.benchmark_prediction
 ```
 
-With FastAPI and Vite running, install Playwright outside the application and run the five rounds. Use the address printed by Vite.
+With FastAPI and Vite running in live mode (`npm --prefix frontend run dev -- --mode live`), install Playwright outside the application and run the five rounds. Use the address printed by Vite.
 
 ```sh
 dashboard_test_dir=$(mktemp -d)
@@ -84,7 +84,7 @@ export SMART_LOAN_DASHBOARD_URL=http://127.0.0.1:5173
 node tests/dashboard.mjs
 ```
 
-For the dashboard benchmark use `node tests/dashboard.mjs --benchmark` against the built app in Vite preview. Set `SMART_LOAN_DASHBOARD_URL` to its address. To measure the reference path, run `python -m tests.benchmark_prediction --serve-reference 8001` in another terminal. Point another Vite preview at it with the following command and rerun the benchmark against port 4174.
+For the dashboard benchmark, run `npm --prefix frontend run build -- --mode live`, start Vite preview, and use `node tests/dashboard.mjs --benchmark`. Set `SMART_LOAN_DASHBOARD_URL` to its address. To measure the reference path, run `python -m tests.benchmark_prediction --serve-reference 8001` in another terminal. Point another Vite preview at it with the following command and rerun the benchmark against port 4174.
 
 ```sh
 SMART_LOAN_API_URL=http://127.0.0.1:8001 npm --prefix frontend run preview -- --port 4174 --bypass-lock

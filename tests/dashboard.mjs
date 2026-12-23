@@ -94,9 +94,13 @@ async function layout(page, size, language) {
   const direction = language === 'fa' ? 'rtl' : 'ltr';
   assert.equal(await page.locator('html').getAttribute('dir'), direction);
   const dimensions = await page.evaluate(() => {
-    const [form, result] = [...document.querySelectorAll('main section')].map((node) => node.getBoundingClientRect());
+    const applicant = document.querySelector('main section[aria-labelledby="applicant-title"]');
+    const resultPanel = document.querySelector('#prediction-result');
+    const form = applicant.getBoundingClientRect();
+    const result = resultPanel.getBoundingClientRect();
     return {
       overflow: document.documentElement.scrollWidth > window.innerWidth,
+      resultHidden: resultPanel.hidden,
       stacked: result.top >= form.bottom,
       beside: Math.abs(form.top - result.top) < 2,
       formLeft: form.left,
@@ -104,6 +108,7 @@ async function layout(page, size, language) {
     };
   });
   assert.equal(dimensions.overflow, false);
+  if (dimensions.resultHidden) return;
   assert.equal(dimensions.stacked, size.name !== 'desktop');
   if (size.name === 'desktop') {
     assert.ok(dimensions.beside);
@@ -145,6 +150,7 @@ async function verifyCase(browser, size, language, round) {
       await page.waitForFunction(() => document.documentElement.lang === 'fa');
     }
     await layout(page, size, language);
+    assert.equal(await page.locator('#prediction-result').isHidden(), true);
     assert.equal(await page.locator('#next').isDisabled(), true);
     const mirrored = await page.locator('#next [data-icon]').evaluate((icon) => getComputedStyle(icon).transform);
     assert.equal(mirrored, language === 'fa' ? 'matrix(-1, 0, 0, 1, 0, 0)' : 'none');
@@ -157,7 +163,7 @@ async function verifyCase(browser, size, language, round) {
     assert.equal(await page.locator('#next').isDisabled(), true);
     await page.locator('#years_employed').fill(String(application.years_employed));
     await page.locator('#next').press('Enter');
-    assert.equal(await page.locator('#stage-fields').getAttribute('data-stage'), 'financial');
+    await page.locator('#stage-fields[data-stage="financial"]').waitFor();
     const back = await page.locator('#back [data-icon]').evaluate((icon) => getComputedStyle(icon).transform);
     assert.equal(back, mirrored);
     await applicationFields(page, financial, application);
@@ -171,7 +177,7 @@ async function verifyCase(browser, size, language, round) {
     await applicationFields(page, financial, application);
     await waitText(page, '#debt-to-income', await percent(page, application.current_debt / application.annual_income, language));
     await page.locator('#next').press('Enter');
-    assert.equal(await page.locator('#stage-fields').getAttribute('data-stage'), 'loanRequest');
+    await page.locator('#stage-fields[data-stage="loanRequest"]').waitFor();
     await applicationFields(page, loan, application);
     await waitText(page, '#loan-to-income', await percent(page, application.loan_amount / application.annual_income, language));
     await page.locator('#loan_amount').fill('-1');
@@ -193,7 +199,7 @@ async function verifyCase(browser, size, language, round) {
       assert.equal(prediction.model_id, id);
       assert.ok(prediction.approval_probability >= 0 && prediction.approval_probability <= 1);
       const value = await percent(page, prediction.approval_probability, language);
-      assert.equal(await page.locator('#gauge-value').textContent(), value);
+      await waitText(page, '#gauge-accessible-value', value);
       const predictedClass = prediction.predicted_class ? copy[language].approved : copy[language].declined;
       assert.ok((await page.locator('#single-class').textContent()).includes(predictedClass));
       assert.ok((await page.locator('#single-threshold').textContent()).includes(await percent(page, 0.5, language)));

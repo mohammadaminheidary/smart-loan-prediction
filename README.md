@@ -30,10 +30,36 @@ python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --no-access-log
 Start Vite in a second terminal. Open the local address Vite prints.
 
 ```sh
-npm --prefix frontend run dev
+npm --prefix frontend run dev -- --mode live
 ```
 
 Vite proxies same-origin `/api` requests to `http://127.0.0.1:8000`. Set `SMART_LOAN_API_URL` when launching Vite if the backend uses a different address. Use the same routing when serving the built dashboard. See the [frontend guide](frontend/README.md) for the build, preview, and LAN launcher commands.
+
+## Publish on GitHub Pages
+
+Build the browser demo from the repository root with the Python and Node.js dependencies installed. The export packages the fitted preprocessing and parameters for all three saved models. Prediction runs in the visitor's browser, where form entries remain in the open tab.
+
+```sh
+model_bundle=$(mktemp)
+python -m tools.export_browser_models "$model_bundle"
+SMART_LOAN_BROWSER_MODELS="$model_bundle" \
+  npm --prefix frontend run build -- --mode browser-model --base=/smart-loan-prediction/
+```
+
+Publish the contents of `frontend/dist/` at the root of `gh-pages` with an empty `.nojekyll` file. The GitHub Pages publishing source uses `gh-pages` and `/(root)`. Open the deployed dashboard and submit the sample application below with **Compare all models** selected.
+
+### Use a hosted FastAPI service
+
+GitHub Pages serves the static dashboard. Render runs FastAPI and the three saved models. Create a [Render Blueprint](https://dashboard.render.com/blueprints) from this repository and select `codex/pages-live-deployment`. The blueprint uses a free Python web service and checks `/api/health` before routing traffic. It allows browser prediction requests from `https://mohammadaminheidary.github.io`.
+
+Use the HTTPS origin shown in Render to build the site after `/api/health` returns `{"status":"ok"}`.
+
+```sh
+VITE_PREDICTION_API_ORIGIN=https://YOUR-SERVICE.onrender.com \
+  npm --prefix frontend run build -- --mode live --base=/smart-loan-prediction/
+```
+
+Publish the resulting `frontend/dist/` to the same Pages source. The free API can take about a minute to wake after being idle.
 
 ## API
 

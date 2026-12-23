@@ -217,7 +217,7 @@ def main():
         print("Frontend dependencies are missing. Run npm ci inside frontend/ first.", file=sys.stderr)
         return 1
 
-    command = [node, str(vite), "--host", "0.0.0.0"]
+    command = [node, str(vite), "--host", "0.0.0.0", "--mode", "live"]
     if os.environ.get("BROWSER", "").lower() != "none":
         command.append("--open")
     try:
