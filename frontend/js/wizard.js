@@ -1,5 +1,7 @@
-import { requestPrediction } from './api.js';
-import { stages } from './fields.js';
+import { ratioRanges, stages } from './fields.js';
+import { requestPrediction } from './mock-prediction.js';
+import { enableNumberHold } from './number-hold.js';
+import { initNumberInput, readNumber } from './number-input.js';
 import { createStepCurve } from './step-curve.js';
 import { initTouchScroll } from './touch-scroll.js';
 import { formatNumber, translate } from './translations.js';
@@ -102,9 +104,30 @@ function createStepper(container) {
   };
 }
 
-function createNumberButtons(field, control) {
+function createNumberButtons(field, control, frame, numberInput) {
   const group = document.createElement('div');
   group.className = 'flex shrink-0';
+
+  function step(delta) {
+    const { value: current } = readNumber(control);
+    const increment = field.increment ?? 1;
+    const stepped = Number.isFinite(current) && (!field.positive || current > 0)
+      ? Number((current + delta * increment).toPrecision(15))
+      : (field.positive ? 1 : field.min);
+    const value = Math.min(field.max ?? Infinity, Math.max(field.min, stepped));
+    if (current === value || (field.positive && value === 0)) return false;
+    numberInput.write(value, delta > 0 ? 'up' : 'down');
+    control.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+  }
+
+  control.addEventListener('keydown', (event) => {
+    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    step(event.key === 'ArrowUp' ? 1 : -1);
+  });
+
   const buttons = [
     ['decrease', '−', -1],
     ['increase', '+', 1],
@@ -118,7 +141,7 @@ function createNumberButtons(field, control) {
     button.append(glyph);
     button.setAttribute('aria-controls', control.id);
     let pressAnimation;
-    button.addEventListener('click', () => {
+    function animatePress() {
       if (!reducedMotion.matches) {
         pressAnimation?.cancel();
         pressAnimation = glyph.animate([
@@ -127,20 +150,13 @@ function createNumberButtons(field, control) {
           { scale: '1' },
         ], 180);
       }
-      const current = control.valueAsNumber;
-      const increment = field.increment ?? 1;
-      const stepped = Number.isFinite(current) && (!field.positive || current > 0)
-        ? Number((current + delta * increment).toPrecision(15))
-        : (field.positive ? 1 : field.min);
-      const value = Math.min(field.max ?? Infinity, Math.max(field.min, stepped));
-      if (current === value || (field.positive && value === 0)) return;
-      control.valueAsNumber = value;
-      control.dispatchEvent(new Event('input', { bubbles: true }));
-    });
+    }
+
+    enableNumberHold(button, () => step(delta), animatePress);
     group.append(button);
     return { action, button };
   });
-  control.after(group);
+  frame.append(group);
   return buttons;
 }
 
@@ -158,6 +174,7 @@ function createField(field) {
   const inputs = [];
   const optionLabels = [];
   let numberButtons = [];
+  let numberInput;
 
   if (isRadioGroup) {
     label.id = `${field.name}-label`;
@@ -214,13 +231,9 @@ function createField(field) {
     chevron.setAttribute('aria-hidden', 'true');
     frame.append(chevron);
   } else if (field.type === 'number') {
-    control.type = field.type;
-    control.min = field.min;
-    if (field.max !== undefined) control.max = field.max;
-    control.step = field.integer ? '1' : 'any';
-    control.inputMode = field.integer ? 'numeric' : 'decimal';
     frame.classList.add('flex');
-    numberButtons = createNumberButtons(field, control);
+    numberInput = initNumberInput(control, field);
+    numberButtons = createNumberButtons(field, control, frame, numberInput);
   }
 
   const messageRow = document.createElement('div');
@@ -232,12 +245,13 @@ function createField(field) {
   messageRow.append(message);
   wrapper.append(label, frame, messageRow);
 
-  return { wrapper, label, control, inputs, optionLabels, message, numberButtons };
+  return { wrapper, label, control, inputs, optionLabels, message, numberButtons, numberInput };
 }
 
 export function initWizard(result) {
   const form = document.querySelector('#loan-form');
   const stageContent = document.querySelector('#stage-content');
+  const stageBody = document.querySelector('#stage-body');
   const stopTouchScroll = initTouchScroll(stageContent);
   const fieldList = document.querySelector('#stage-fields');
   const stepNumber = document.querySelector('#step-number');
@@ -265,15 +279,17 @@ export function initWizard(result) {
   let activeStage = 0;
   let prediction = { status: 'idle' };
   let pending;
+  let stageAnimation;
+  let stageChanging = false;
+
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches) stageAnimation?.cancel();
+  });
 
   function readValues() {
-    return new Map(inputControls.map(([name, { inputs }]) => {
+    return new Map(inputControls.map(([name, { inputs, numberInput }]) => {
       const input = inputs.find((element) => element.type !== 'radio' || element.checked);
-      return [name, {
-        raw: input?.value ?? '',
-        value: input?.valueAsNumber,
-        badInput: input?.validity.badInput,
-      }];
+      return [name, numberInput ? readNumber(input) : { raw: input?.value ?? '' }];
     }));
   }
 
@@ -331,8 +347,8 @@ export function initWizard(result) {
       }
     });
 
-    renderIncomeRatio(debtToIncome, 'debtToIncome', stage.key === 'financial' ? debtRatio : NaN, [0.002, 0.8]);
-    renderIncomeRatio(loanToIncome, 'loanToIncome', stage.key === 'loanRequest' ? loanRatio : NaN, [0.008, 2.001]);
+    renderIncomeRatio(debtToIncome, 'debtToIncome', stage.key === 'financial' ? debtRatio : NaN, ratioRanges.debt_to_income_ratio);
+    renderIncomeRatio(loanToIncome, 'loanToIncome', stage.key === 'loanRequest' ? loanRatio : NaN, ratioRanges.loan_to_income_ratio);
 
     next.hidden = Boolean(pending);
     cancel.hidden = !pending;
@@ -387,19 +403,51 @@ export function initWizard(result) {
     renderProgress();
   }
 
-  function changeStage(stage) {
+  async function changeStage(stage) {
+    if (stageChanging) return;
     stopTouchScroll();
+    const navigationDirection = Math.sign(stage - activeStage);
+    const writingDirection = document.documentElement.dir === 'rtl' ? -1 : 1;
+    const offset = navigationDirection * writingDirection * 10;
+
+    if (navigationDirection < 0 && pending) {
+      clearPrediction();
+      renderProgress();
+    }
+
+    if (!reducedMotion.matches) {
+      const { opacity, translate } = getComputedStyle(stageBody);
+      stageAnimation?.cancel();
+      stageChanging = true;
+      stageAnimation = stageBody.animate([
+        { opacity, translate },
+        { opacity: 0.22, translate: `${-offset}px 0` },
+      ], { duration: 135, easing: 'ease-in', fill: 'forwards' });
+      await stageAnimation.finished.catch(() => {});
+      stageAnimation.cancel();
+      stageChanging = false;
+      if (navigationDirection > 0 && next.disabled) return;
+    }
+
+    if (navigationDirection < 0) clearActiveStage();
     activeStage = stage;
     render();
     stageContent.scrollTop = 0;
     title.focus({ preventScroll: true });
     title.scrollIntoView({ block: 'nearest' });
+    if (!reducedMotion.matches) {
+      stageAnimation = stageBody.animate([
+        { opacity: 0.22, translate: `${offset}px 0` },
+        { opacity: 1, translate: '0 0' },
+      ], { duration: 365, easing: 'cubic-bezier(.2, .7, .25, 1)' });
+    }
   }
 
   function clearActiveStage() {
     clearPrediction();
-    stageControls[activeStage].forEach(({ inputs }, name) => {
-      inputs.forEach((input) => {
+    stageControls[activeStage].forEach(({ inputs, numberInput }, name) => {
+      if (numberInput) numberInput.clear();
+      else inputs.forEach((input) => {
         if (input.type === 'radio') input.checked = false;
         else input.value = '';
       });
@@ -452,17 +500,18 @@ export function initWizard(result) {
     pending = undefined;
     setPrediction(state);
     renderProgress();
-    if (moveFocus) result.focus();
+    result.present(moveFocus);
   }
 
   form.addEventListener('input', updateField);
   form.addEventListener('focusout', updateField);
   form.addEventListener('submit', (event) => {
     event.preventDefault();
+    if (stageChanging) return;
     const values = renderProgress();
     if (next.disabled) return;
     if (activeStage < stages.length - 1) {
-      changeStage(activeStage + 1);
+      void changeStage(activeStage + 1);
     } else {
       stopTouchScroll();
       void predict(values);
@@ -479,13 +528,13 @@ export function initWizard(result) {
   });
   form.addEventListener('reset', (event) => {
     event.preventDefault();
+    if (stageChanging) return;
     stopTouchScroll();
     clearActiveStage();
     renderProgress();
   });
   back.addEventListener('click', () => {
-    clearActiveStage();
-    changeStage(activeStage - 1);
+    void changeStage(activeStage - 1);
   });
   window.addEventListener('pagehide', (event) => {
     if (!pending) return;

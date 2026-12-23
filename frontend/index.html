@@ -52,12 +52,12 @@
   </header>
 
   <main id="prediction" class="mx-auto max-w-[1280px] px-4 pt-9 pb-12 sm:px-8 sm:pt-11 lg:px-10 lg:pt-14">
-    <div class="page-enter mb-8 [--enter-delay:60ms] sm:mb-9">
+    <div class="page-enter mb-6 border-b border-line pb-5 [--enter-delay:60ms] sm:mb-7 sm:pb-6">
       <h1 class="text-[clamp(1.875rem,4.25vw,3rem)] leading-[1.15] font-bold ltr:tracking-[-0.045em]" data-i18n="pageTitle">Loan eligibility prediction</h1>
-      <p class="mt-3 text-sm leading-relaxed text-muted sm:text-base" data-i18n="subtitle">Estimate your eligibility using our machine learning model.</p>
+      <p class="mt-3 text-sm leading-relaxed text-muted sm:text-base" data-i18n="subtitle">Try the loan application with simulated predictions.</p>
     </div>
 
-    <div class="grid items-stretch gap-5 lg:grid-cols-[minmax(0,54fr)_minmax(0,46fr)] lg:gap-6">
+    <div class="mx-auto grid items-stretch gap-5 lg:max-w-xl lg:gap-6 lg:has-[#prediction-result:not([hidden])]:max-w-none lg:has-[#prediction-result:not([hidden])]:grid-cols-[minmax(0,54fr)_minmax(0,46fr)]">
       <section aria-labelledby="applicant-title" class="panel page-enter flex h-[46rem] min-w-0 flex-col [--enter-delay:120ms]">
         <div class="panel-heading flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <h2 id="applicant-title" class="text-lg font-semibold ltr:tracking-tight sm:text-xl" data-i18n="applicant">Applicant Details</h2>
@@ -69,24 +69,26 @@
 
           <form id="loan-form" class="flex min-h-0 flex-1 flex-col" novalidate>
             <div class="relative -mx-2 flex min-h-0 flex-1 flex-col">
-              <div id="stage-content" class="min-h-0 flex-1 touch-pan-x touch-pinch-zoom overflow-y-auto px-2 py-1">
-                <div class="mb-4">
-                  <h3 id="stage-title" tabindex="-1" class="scroll-my-3 text-base font-semibold sm:text-lg"></h3>
-                  <p id="stage-description" class="mt-1 text-sm leading-relaxed text-muted"></p>
-                </div>
-                <div id="stage-fields" class="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2 sm:gap-y-0"></div>
-                <output id="debt-to-income" for="annual_income current_debt" class="mb-2 block text-xs leading-relaxed text-muted" hidden></output>
-                <output id="loan-to-income" for="annual_income loan_amount" class="mb-2 block text-xs leading-relaxed text-muted" hidden></output>
-                <div id="model-field" class="mt-3 mb-2" hidden>
-                  <label for="prediction-model" class="mb-1.5 block text-sm font-medium" data-i18n="modelLabel">Prediction model</label>
-                  <div class="field-frame relative">
-                    <select id="prediction-model" class="field-control appearance-none pe-8">
-                      <option value="baseline" data-i18n="baseline">Baseline neural network</option>
-                      <option value="tuned_joblib" data-i18n="tuned_joblib">Tuned neural network (Joblib)</option>
-                      <option value="tuned_npz" data-i18n="tuned_npz">Tuned neural network (NPZ)</option>
-                      <option value="all" data-i18n="compareAll">Compare all models</option>
-                    </select>
-                    <span data-icon="chevron-down" class="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true"></span>
+              <div id="stage-content" class="min-h-0 flex-1 touch-pan-x touch-pinch-zoom overflow-x-hidden overflow-y-auto px-2 py-1">
+                <div id="stage-body">
+                  <div class="mb-4">
+                    <h3 id="stage-title" tabindex="-1" class="scroll-my-3 text-base font-semibold sm:text-lg"></h3>
+                    <p id="stage-description" class="mt-1 text-sm leading-relaxed text-muted"></p>
+                  </div>
+                  <div id="stage-fields" class="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2 sm:gap-y-0"></div>
+                  <output id="debt-to-income" for="annual_income current_debt" class="mb-2 block text-xs leading-relaxed text-muted" hidden></output>
+                  <output id="loan-to-income" for="annual_income loan_amount" class="mb-2 block text-xs leading-relaxed text-muted" hidden></output>
+                  <div id="model-field" class="mt-3 mb-2" hidden>
+                    <label for="prediction-model" class="mb-1.5 block text-sm font-medium" data-i18n="modelLabel">Prediction model</label>
+                    <div class="field-frame relative">
+                      <select id="prediction-model" class="field-control appearance-none pe-8">
+                        <option value="baseline" data-i18n="baseline">Baseline neural network</option>
+                        <option value="tuned_joblib" data-i18n="tuned_joblib">Tuned neural network (Joblib)</option>
+                        <option value="tuned_npz" data-i18n="tuned_npz">Tuned neural network (NPZ)</option>
+                        <option value="all" data-i18n="compareAll">Compare all models</option>
+                      </select>
+                      <span data-icon="chevron-down" class="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true"></span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -116,7 +118,7 @@
         </div>
       </section>
 
-      <section aria-labelledby="result-title" class="panel page-enter flex min-w-0 flex-col [--enter-delay:180ms]">
+      <section id="prediction-result" aria-labelledby="result-title" class="panel page-enter flex min-w-0 scroll-mt-4 flex-col lg:[--enter-delay:100ms]" hidden>
         <div class="panel-heading flex items-center gap-2.5">
           <span data-icon="gauge" class="size-5 shrink-0 text-muted" aria-hidden="true"></span>
           <h2 id="result-title" tabindex="-1" class="text-lg font-semibold ltr:tracking-tight sm:text-xl" data-i18n="result">Prediction Result</h2>
@@ -124,13 +126,14 @@
 
         <div class="flex flex-1 flex-col items-center justify-center px-5 pt-9 pb-10 text-center sm:px-7 sm:py-12">
           <h3 id="result-model" class="mb-4 text-base font-semibold" hidden></h3>
-          <figure id="single-result" class="w-full">
+          <figure id="single-result" class="w-full" hidden>
             <div class="relative mx-auto w-full max-w-[280px]">
               <div class="gauge-canvas" aria-hidden="true"><canvas id="gauge"></canvas></div>
-              <span id="gauge-value" class="absolute inset-x-0 bottom-0 text-4xl leading-none font-medium sm:text-5xl" dir="auto">—</span>
+              <span id="gauge-value" class="gauge-readout text-4xl leading-none font-medium sm:text-5xl" dir="auto" aria-hidden="true">—</span>
             </div>
             <figcaption class="mt-4 text-sm font-medium text-muted">
               <span id="gauge-caption">Approval probability</span>
+              <span id="gauge-accessible-value" class="sr-only"></span>
             </figcaption>
           </figure>
           <p id="single-class" class="mt-5 text-sm font-semibold" hidden></p>

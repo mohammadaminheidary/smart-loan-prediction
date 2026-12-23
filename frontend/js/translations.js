@@ -5,10 +5,10 @@ const messages = {
     prediction: 'Prediction',
     insights: 'Model Insights',
     about: 'About',
-    insightsCopy: 'You can run the baseline neural network, either tuned model, or compare all three. Each model applies a 50% threshold to its own approval probability.',
-    aboutCopy: 'Smart Loan estimates loan eligibility. When you request a prediction, the dashboard sends the application to the prediction service.',
+    insightsCopy: 'Choose a model to see a fixed sample result, or compare all three. The examples use a 50% approval threshold.',
+    aboutCopy: 'Smart Loan demonstrates the loan eligibility workflow with simulated results. Your entries stay in this tab.',
     pageTitle: 'Loan eligibility prediction',
-    subtitle: 'Estimate your eligibility using trained machine learning models.',
+    subtitle: 'Try the loan application with simulated predictions.',
     applicant: 'Applicant Details',
     steps: 'Application steps',
     stepNumber: ({ step, total }) => `Step ${step} of ${total}`,
@@ -83,8 +83,8 @@ const messages = {
     unavailableProbability: 'Approval probability unavailable',
     remainingProbability: 'Rejection probability',
     emptyResult: 'Complete the application to see a prediction.',
-    loadingPrediction: 'Calculating prediction…',
-    successPrediction: 'Prediction complete.',
+    loadingPrediction: 'Loading sample prediction…',
+    successPrediction: 'Simulated result · Sample data',
     cancelledPrediction: 'Prediction cancelled.',
     timeoutPrediction: 'The prediction request timed out. Please try again.',
     unavailablePrediction: 'The prediction service or selected model is unavailable. Please try again.',
@@ -118,10 +118,10 @@ const messages = {
     prediction: 'پیش‌بینی',
     insights: 'دربارهٔ مدل',
     about: 'درباره',
-    insightsCopy: 'می‌توانید شبکهٔ عصبی پایه یا یکی از دو مدل تنظیم‌شده را اجرا کنید یا هر سه را مقایسه کنید. هر مدل آستانهٔ ۵۰٪ را برای احتمال تأیید خود به‌کار می‌برد.',
-    aboutCopy: 'اسمارت وام شرایط دریافت وام را برآورد می‌کند. با درخواست پیش‌بینی، داشبورد اطلاعات فرم را به سرویس پیش‌بینی می‌فرستد.',
+    insightsCopy: 'برای دیدن یک نتیجهٔ نمونه، مدل دلخواه را انتخاب کنید یا هر سه مدل را مقایسه کنید. آستانهٔ تأیید در نمونه‌ها ۵۰٪ است.',
+    aboutCopy: 'اسمارت وام مراحل درخواست وام را با نتایج شبیه‌سازی‌شده نمایش می‌دهد. اطلاعات واردشده در همین زبانه می‌ماند.',
     pageTitle: 'پیش‌بینی شرایط دریافت وام',
-    subtitle: 'با مدل‌های آموزش‌دیدهٔ یادگیری ماشین، شانس دریافت وام خود را برآورد کنید.',
+    subtitle: 'فرایند درخواست وام را با پیش‌بینی‌های شبیه‌سازی‌شده امتحان کنید.',
     applicant: 'مشخصات متقاضی',
     steps: 'مراحل درخواست',
     stepNumber: ({ step, total }) => `مرحلهٔ ${step} از ${total}`,
@@ -196,8 +196,8 @@ const messages = {
     unavailableProbability: 'احتمال تأیید وام در دسترس نیست',
     remainingProbability: 'احتمال رد وام',
     emptyResult: 'برای مشاهدهٔ پیش‌بینی، فرم درخواست را تکمیل کنید.',
-    loadingPrediction: 'در حال محاسبهٔ پیش‌بینی…',
-    successPrediction: 'پیش‌بینی انجام شد.',
+    loadingPrediction: 'در حال بارگذاری پیش‌بینی نمونه…',
+    successPrediction: 'نتیجهٔ شبیه‌سازی‌شده · دادهٔ نمونه',
     cancelledPrediction: 'پیش‌بینی لغو شد.',
     timeoutPrediction: 'زمان درخواست پیش‌بینی به پایان رسید. دوباره تلاش کنید.',
     unavailablePrediction: 'سرویس پیش‌بینی یا مدل انتخاب‌شده در دسترس نیست. دوباره تلاش کنید.',
@@ -229,13 +229,14 @@ const messages = {
 
 const numberFormats = new Map();
 
-export function formatNumber(value, style = 'decimal') {
+export function formatNumber(value, style = 'decimal', minimumFractionDigits = 0) {
   const language = document.documentElement.lang;
-  const key = `${language}:${style}`;
+  const key = `${language}:${style}:${minimumFractionDigits}`;
   let formatter = numberFormats.get(key);
   if (!formatter) {
     formatter = new Intl.NumberFormat(language, {
       style,
+      minimumFractionDigits,
       maximumFractionDigits: style === 'percent' ? 2 : 3,
     });
     numberFormats.set(key, formatter);

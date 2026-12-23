@@ -1,6 +1,7 @@
 export function initThemeToggle(button, renderTheme, skipLanguageTransition) {
   const root = document.documentElement;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const viewport = window.visualViewport;
   let selectedTheme = root.dataset.theme;
   let transition;
 
@@ -15,6 +16,11 @@ export function initThemeToggle(button, renderTheme, skipLanguageTransition) {
     }
     renderTheme();
   }
+
+  button.addEventListener('pointerdown', (event) => {
+    // A touch on a partially visible switch should keep the current focus and scroll position.
+    if (event.pointerType === 'touch') event.preventDefault();
+  });
 
   button.addEventListener('click', () => {
     selectedTheme = selectedTheme === 'light' ? 'dark' : 'light';
@@ -34,18 +40,30 @@ export function initThemeToggle(button, renderTheme, skipLanguageTransition) {
     root.style.setProperty('--theme-reveal-radius', `${Math.ceil(radius)}px`);
     root.dataset.themeReveal = '';
 
-    transition = document.startViewTransition(applyTheme);
+    const reveal = document.startViewTransition(applyTheme);
+    transition = reveal;
+    const listeners = new AbortController();
+    const options = { passive: true, signal: listeners.signal };
+    const skip = () => reveal.skipTransition();
+    // Release the snapshot when scrolling, toolbars, or zoom move the live viewport.
+    document.addEventListener('scroll', skip, { ...options, capture: true });
+    window.addEventListener('resize', skip, options);
+    viewport?.addEventListener('scroll', skip, options);
+    viewport?.addEventListener('resize', skip, options);
+    reducedMotion.addEventListener('change', skip, options);
+
     // Start both animations together once the browser has captured the two themes.
-    transition.ready.then(() => {
+    reveal.ready.then(() => {
       root.dataset.themeReveal = 'playing';
     }, () => {});
     function clearReveal() {
+      listeners.abort();
       transition = undefined;
       delete root.dataset.themeReveal;
       root.style.removeProperty('--theme-reveal-origin');
       root.style.removeProperty('--theme-reveal-radius');
     }
-    transition.finished.then(clearReveal, clearReveal);
+    reveal.finished.then(clearReveal, clearReveal);
   });
 
   return () => {

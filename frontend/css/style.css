@@ -273,15 +273,33 @@
   }
 
   .field-control:focus-visible { outline: none; }
-  .field-control[type="number"] { appearance: textfield; }
-  .field-control[type="number"]::-webkit-inner-spin-button,
-  .field-control[type="number"]::-webkit-outer-spin-button {
-    appearance: none;
-    margin: 0;
+  .field-control.number-entry { transition-property: background-color, border-color; }
+  .number-entry { text-align: left; }
+  :root[dir="rtl"] .number-entry { text-align: right; }
+  .number-entry[data-rolling] { color: transparent; }
+
+  .digit-lane {
+    @apply relative inline-block overflow-hidden align-top;
+    block-size: 1lh;
+  }
+  .digit-lane > span { @apply block; }
+  .digit-lane > span[data-next]::after {
+    @apply block;
+    content: attr(data-next);
+  }
+  .digit-lane[data-roll="up"] { --digit-offset: 85%; }
+  .digit-lane[data-roll="down"] { --digit-offset: -85%; }
+  .digit-lane[data-roll] > span { animation: digit-in 70ms ease-out both; }
+
+  .digit-lane[data-roll]::before {
+    content: attr(data-previous);
+    @apply absolute inset-0;
+    animation: digit-out 70ms ease-out both;
   }
 
   .number-adjust {
-    @apply grid size-11 place-items-center border-s border-line text-lg leading-none font-medium text-muted hover:bg-accent-wash hover:text-accent active:bg-accent/15 active:text-accent;
+    @apply grid size-11 place-items-center border-s border-line text-lg leading-none font-medium text-muted select-none hover:bg-accent-wash hover:text-accent active:bg-accent/15 active:text-accent;
+    -webkit-touch-callout: none;
   }
 
   .number-adjust:active { transition-duration: 90ms; }
@@ -453,6 +471,9 @@
 
   .gauge-canvas { position: relative; aspect-ratio: 2; }
   .gauge-canvas canvas { position: absolute; inset: 0; }
+  .gauge-readout {
+    @apply absolute inset-x-0 top-[68%] flex -translate-y-1/2 justify-center whitespace-nowrap tabular-nums;
+  }
 
   /* CSS masks keep the downloaded strokes in sync with the surrounding state. */
   [data-icon] {
@@ -486,6 +507,8 @@
   to { opacity: 1; translate: none; }
 }
 @keyframes message-in { from { opacity: 0; } }
+@keyframes digit-in { from { opacity: 0; translate: 0 var(--digit-offset); } }
+@keyframes digit-out { to { opacity: 0; translate: 0 calc(-1 * var(--digit-offset)); } }
 
 /* Capture the dashboard as one image so the panels can swap without overlapping in motion. */
 :root[data-language-transition] {
@@ -580,7 +603,7 @@
 :root[data-theme-reveal]::view-transition-old(theme-track) { display: none; }
 :root[data-theme-reveal]::view-transition-group(theme-track) { z-index: 1; }
 
-/* Keep the light snapshot on top for both directions. */
+/* Keep the light snapshot on top as it expands and contracts. */
 :root[data-theme-reveal="playing"][data-theme="light"]::view-transition-new(root),
 :root[data-theme-reveal="playing"][data-theme="dark"]::view-transition-old(root) {
   z-index: 1;
