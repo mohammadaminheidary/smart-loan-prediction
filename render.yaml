@@ -3,7 +3,7 @@ services:
     name: smart-loan-prediction-api
     runtime: python
     plan: free
-    branch: codex/pages-live-deployment
+    branch: pages-live-deployment
     buildCommand: python -m pip install -r backend/requirements.txt
     startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT --no-access-log
     healthCheckPath: /api/health
