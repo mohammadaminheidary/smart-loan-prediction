@@ -1,5 +1,9 @@
 # Smart Loan Prediction Dashboard
 
+## Protected branches
+
+Do not change the remote `main` or `develop` branches, their files, or their settings without first explaining the proposed action and obtaining the user's explicit permission. This includes pushes, merges, renames, and deletions. Reading them is allowed.
+
 ## Scope
 
 Build the dashboard in `frontend/` for the existing Smart Loan Prediction project.
