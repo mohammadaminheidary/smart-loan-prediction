@@ -14,7 +14,7 @@ npm --prefix frontend run build
 npm --prefix frontend run preview
 ```
 
-The default development and build commands use the sample provider. With FastAPI running, `npm --prefix frontend run dev -- --mode live` uses real predictions through the Vite proxy. Build with `--mode live` and run `npm --prefix frontend run preview` to preview the production bundle with that proxy. See the [deployment guide](../README.md#publish-a-model-backed-demo) for the hosted API and GitHub Pages build.
+The default development and build commands use the sample provider. With FastAPI running, `npm --prefix frontend run dev -- --mode live` uses real predictions through the Vite proxy. Build with `--mode live` and run `npm --prefix frontend run preview` to preview the production bundle with that proxy. See the [deployment guide](../README.md#publish-on-github-pages) for a static build that runs the trained models in the browser and for hosted API configuration.
 
 Vite compiles Tailwind from `css/style.css` and bundles the JavaScript entry point at `js/main.js`. Inter, Vazirmatn, and [Lucide icons](assets/icons/lucide/) are served locally. Third-party notices are in `public/licenses/`.
 
@@ -26,7 +26,7 @@ Hold a `+` or `−` button with a mouse or touch to repeat the adjustment. The f
 
 The form calculates debt-to-income, loan-to-income, and the estimated payment-to-income ratio from the entered amounts. The payment ratio follows the training CSV pattern of loan amount divided by annual income and then by three. All three ratios and their warnings use the API's rounding to three decimal places in the underlying decimal ratios. Positive annual income is required. Interest is entered in percentage points. Fields outside the observed training range get advisory messages.
 
-Choose a model or **Compare all models** on the final step and select **Predict**. The sample provider shows fixed probabilities and classes. Live mode sends the application to the API and displays the model outputs. Both modes show training-range warnings. Selecting a new model, editing the application, or using **Back** clears the previous result and cancels a pending prediction. **Cancel prediction** is also available while a result is loading.
+Choose a model or **Compare all models** on the final step and select **Predict**. The sample provider shows fixed probabilities and classes. Live mode sends the application to the API. The Pages build runs the exported trained models locally. Each mode shows training-range warnings. Selecting a new model, editing the application, or using **Back** clears the previous result and cancels a pending prediction. **Cancel prediction** is also available while a result is loading.
 
 Theme and language preferences are saved in local storage. Application data stays in the current tab.
 
