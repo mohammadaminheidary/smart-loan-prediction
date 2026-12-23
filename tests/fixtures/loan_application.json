@@ -1,0 +1,17 @@
+{
+  "age": 40,
+  "occupation_status": "Employed",
+  "years_employed": 10,
+  "annual_income": 70000,
+  "credit_score": 670,
+  "credit_history_years": 12,
+  "savings_assets": 24000,
+  "current_debt": 14000,
+  "defaults_on_file": 0,
+  "delinquencies_last_2yrs": 1,
+  "derogatory_marks": 1,
+  "product_type": "Personal Loan",
+  "loan_intent": "Education",
+  "loan_amount": 21000,
+  "interest_rate": 12.5
+}
