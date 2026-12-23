@@ -50,7 +50,7 @@ Publish the contents of `frontend/dist/` at the root of `gh-pages` with an empty
 
 ### Use a hosted FastAPI service
 
-GitHub Pages serves the static dashboard. Render runs FastAPI and the three saved models. Create a [Render Blueprint](https://dashboard.render.com/blueprints) from this repository and select `codex/pages-live-deployment`. The blueprint uses a free Python web service and checks `/api/health` before routing traffic. It allows browser prediction requests from `https://mohammadaminheidary.github.io`.
+GitHub Pages serves the static dashboard. Render runs FastAPI and the three saved models. Create a [Render Blueprint](https://dashboard.render.com/blueprints) from this repository and select `pages-live-deployment`. The blueprint uses a free Python web service and checks `/api/health` before routing traffic. It allows browser prediction requests from `https://mohammadaminheidary.github.io`.
 
 Use the HTTPS origin shown in Render to build the site after `/api/health` returns `{"status":"ok"}`.
 
