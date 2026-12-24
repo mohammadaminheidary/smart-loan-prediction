@@ -143,6 +143,27 @@
     @apply relative h-11 shrink-0 rounded-full;
   }
 
+  .brand-lockup {
+    @apply inline-flex items-center whitespace-nowrap font-bold tracking-tight;
+    font-family: Inter, system-ui, sans-serif;
+    font-kerning: none;
+    /* Em sizes keep the large lockup proportional to the header logo. */
+    gap: .555556em;
+  }
+
+  .brand-mark {
+    @apply grid shrink-0 place-items-center;
+    inline-size: 1.777778em;
+    block-size: 1.777778em;
+  }
+
+  .brand-mark > :is(svg, [data-icon]) {
+    inline-size: 1.333333em;
+    block-size: 1.333333em;
+  }
+
+  .brand-accent { color: var(--brand-accent, var(--accent)); }
+
   .header-switch:focus-visible { @apply outline-hidden; }
 
   .header-switch-track {
@@ -491,6 +512,62 @@
   from { opacity: 0; translate: 0 var(--enter-offset, 12px); }
   to { opacity: 1; translate: none; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-startup] #startup-screen { display: grid; }
+  [data-startup] #header-brand { opacity: 0; }
+
+  #startup-brand {
+    --brand-accent: var(--accent-dark-theme);
+    transform-origin: top left;
+  }
+
+  #startup-brand, #startup-brand .brand-accent {
+    transition: color 420ms ease 180ms;
+  }
+
+  [data-startup="docking"] #startup-brand {
+    --brand-accent: var(--accent);
+    color: var(--ink);
+  }
+
+  .startup-backdrop { transition: opacity 720ms ease-out; }
+  [data-startup="docking"] .startup-backdrop { opacity: 0; }
+
+  .startup-letter {
+    display: inline-block;
+    animation: startup-letter-in 900ms cubic-bezier(.2, .9, .1, 1) calc(150ms + var(--letter) * 55ms) both;
+  }
+
+  .startup-mark > svg {
+    animation: startup-mark-in 880ms cubic-bezier(.2, .9, .2, 1) 330ms both;
+  }
+
+  .startup-bar {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: startup-bar-bounce 960ms ease-in-out calc(780ms + var(--bar) * 90ms) both;
+  }
+}
+
+@keyframes startup-letter-in {
+  from { translate: 0 115%; }
+  to { translate: 0 0; }
+}
+
+@keyframes startup-mark-in {
+  0% { clip-path: inset(0 100% 0 0); scale: .85; }
+  70% { clip-path: inset(0); scale: 1.08; }
+  100% { clip-path: inset(0); scale: 1; }
+}
+
+@keyframes startup-bar-bounce {
+  0%, 100% { scale: 1 1; }
+  25% { scale: 1 .58; }
+  58% { scale: 1 1.23; }
+  81% { scale: 1 .9; }
+}
+
 @keyframes message-in { from { opacity: 0; } }
 @keyframes digit-in { from { opacity: 0; translate: 0 var(--digit-offset); } }
 @keyframes digit-out { to { opacity: 0; translate: 0 calc(-1 * var(--digit-offset)); } }
@@ -636,6 +713,9 @@
 
 /* A cached view is already loaded when it is shown again. */
 [data-in-app-navigation] main .page-enter { animation: none; }
+
+/* Page transitions move the content without adding horizontal scroll on narrow screens. */
+:root[data-page-transition] { overflow-x: clip; }
 
 @media (prefers-reduced-motion: no-preference) {
   .team-profile:is(:hover, :focus-visible, :active) .team-github [data-icon="github"] {

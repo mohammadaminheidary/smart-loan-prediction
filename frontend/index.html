@@ -19,6 +19,13 @@
     } catch {}
 
     const root = document.documentElement;
+    const navigation = performance.getEntriesByType('navigation')[0];
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches && navigation?.type !== 'back_forward') {
+      root.dataset.startup = '';
+      // Release the dashboard even if the startup module fails to load.
+      setTimeout(() => delete root.dataset.startup, 6000);
+    }
+
     if (root.dataset.page === 'model-insights') {
       root.dataset.insightsLoading = 'pending';
       window.addEventListener('load', async () => {
@@ -30,13 +37,32 @@
   <link rel="stylesheet" href="./css/style.css">
 </head>
 <body class="m-0 min-w-0 bg-page text-ink antialiased">
+  <div id="startup-screen" class="fixed inset-0 z-50 hidden place-items-center" dir="ltr" lang="en" aria-hidden="true">
+    <div class="startup-backdrop absolute inset-0 bg-black"></div>
+    <div id="startup-brand" class="brand-lockup relative text-[clamp(2rem,12vw,6.25rem)] text-white">
+      <span class="brand-mark startup-mark brand-accent">
+        <!-- The bundled Lucide chart is split into paths so each bar can move. -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"/>
+          <path class="startup-bar" style="--bar:0" d="M4 18.463V21"/>
+          <path class="startup-bar" style="--bar:1" d="M8 14.656V21"/>
+          <path class="startup-bar" style="--bar:2" d="M12 16V21"/>
+          <path class="startup-bar" style="--bar:3" d="M16 14.639V21"/>
+          <path class="startup-bar" style="--bar:4" d="M20 10.656V21"/>
+        </svg>
+      </span>
+      <span class="overflow-clip"><span class="startup-letter" style="--letter:0">S</span><span class="startup-letter" style="--letter:1">m</span><span class="startup-letter" style="--letter:2">a</span><span class="startup-letter" style="--letter:3">r</span><span class="startup-letter" style="--letter:4">t</span> <span class="brand-accent"><span class="startup-letter" style="--letter:5">L</span><span class="startup-letter" style="--letter:6">o</span><span class="startup-letter" style="--letter:7">a</span><span class="startup-letter" style="--letter:8">n</span></span></span>
+    </div>
+  </div>
   <header dir="ltr" class="page-enter border-b border-line [--enter-offset:-6px]">
     <div class="mx-auto grid max-w-[1280px] grid-cols-[1fr_auto] items-center gap-x-3 px-4 sm:px-8 md:grid-cols-[1fr_auto_1fr] lg:px-10">
-      <a href="./index.html" data-page-link="prediction" lang="en" class="inline-flex h-16 w-fit items-center gap-2.5 rounded-sm text-lg font-bold tracking-tight [font-family:Inter,system-ui,sans-serif] md:h-[73px]">
-        <span class="grid size-8 place-items-center rounded-lg text-accent" aria-hidden="true">
-          <span data-icon="chart-no-axes-combined" class="size-6"></span>
+      <a href="./index.html" data-page-link="prediction" lang="en" class="inline-flex h-16 w-fit items-center rounded-sm text-lg md:h-[73px]">
+        <span id="header-brand" class="brand-lockup">
+          <span class="brand-mark brand-accent" aria-hidden="true">
+            <span data-icon="chart-no-axes-combined"></span>
+          </span>
+          <span>Smart <span class="brand-accent">Loan</span></span>
         </span>
-        <span>Smart <span class="text-accent">Loan</span></span>
       </a>
 
       <nav class="col-span-2 row-start-2 grid h-11 grid-cols-[4.5rem_6.25rem_2.75rem] items-stretch gap-6 text-sm font-medium text-muted md:col-span-1 md:col-start-2 md:row-start-1 md:h-[73px] md:gap-8" data-label="primaryNav">
@@ -167,6 +193,7 @@
     <div class="scroll-indicator-thumb"></div>
   </div>
 
+  <script type="module" src="./js/startup.js"></script>
   <script type="module" src="./js/main.js"></script>
 </body>
 </html>

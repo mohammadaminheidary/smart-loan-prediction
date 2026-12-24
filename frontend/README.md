@@ -18,6 +18,8 @@ The default development and build commands use the sample provider. With FastAPI
 
 Vite compiles Tailwind from `css/style.css` and bundles the JavaScript entry point at `js/main.js`. Inter, Vazirmatn, and [Lucide icons](assets/icons/lucide/) are served locally. Third-party notices are in `public/licenses/`.
 
+The Smart Loan startup animation plays on a fresh page load. Press Tab or Escape, or click the opening screen, to skip it. It is skipped with reduced motion, during in-app navigation, and when returning through browser history.
+
 ## Application wizard
 
 **Next** advances when the current step is complete. **Back** clears the step you leave and preserves the values on the previous step. **Reset** clears the first step. The card height stays consistent through all three steps, and its contents scroll where needed. Both languages use the original dataset category values in requests. Numeric inputs display Western digits (0–9) with thousands separators as you type. They also accept pasted Persian or Arabic-Indic digits.
