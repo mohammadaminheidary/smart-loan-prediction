@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="dark" data-page="model-insights" class="motion-safe:scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Training, evaluation, and limitations of the Smart Loan Prediction models.">
+  <title>Model Insights | Smart Loan Prediction</title>
+  <link rel="icon" type="image/svg+xml" href="/smart-loan-prediction/assets/chart-no-axes-combined-OaSPDuHL.svg">
+  <script>
+    try {
+      const root = document.documentElement;
+      if (localStorage.getItem('smart-loan-theme') === 'light') {
+        root.dataset.theme = 'light';
+      }
+      if (localStorage.getItem('smart-loan-language') === 'fa') {
+        root.lang = 'fa';
+        root.dir = 'rtl';
+      }
+    } catch {}
+
+    const root = document.documentElement;
+    const navigation = performance.getEntriesByType('navigation')[0];
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches && navigation?.type !== 'back_forward') {
+      root.dataset.startup = '';
+      // Release the dashboard even if the startup module fails to load.
+      setTimeout(() => delete root.dataset.startup, 6000);
+    }
+
+    if (root.dataset.page === 'model-insights') {
+      root.dataset.insightsLoading = 'pending';
+      window.addEventListener('load', async () => {
+        await document.fonts?.ready;
+        if (root.dataset.insightsLoading === 'pending') root.dataset.insightsLoading = 'complete';
+      }, { once: true });
+    }
+  </script>
+  <script type="module" crossorigin src="/smart-loan-prediction/assets/main-I40fRTFH.js"></script>
+  <link rel="stylesheet" crossorigin href="/smart-loan-prediction/assets/main-CazhVJl5.css">
+</head>
+<body class="m-0 min-w-0 bg-page text-ink antialiased">
+  <div id="startup-screen" class="fixed inset-0 z-50 hidden place-items-center" dir="ltr" lang="en" aria-hidden="true">
+    <div class="startup-backdrop absolute inset-0 bg-black"></div>
+    <div id="startup-brand" class="brand-lockup relative text-[clamp(2rem,12vw,6.25rem)] text-white">
+      <span class="brand-mark startup-mark brand-accent">
+        <!-- The bundled Lucide chart is split into paths so each bar can move. -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"/>
+          <path class="startup-bar" style="--bar:0" d="M4 18.463V21"/>
+          <path class="startup-bar" style="--bar:1" d="M8 14.656V21"/>
+          <path class="startup-bar" style="--bar:2" d="M12 16V21"/>
+          <path class="startup-bar" style="--bar:3" d="M16 14.639V21"/>
+          <path class="startup-bar" style="--bar:4" d="M20 10.656V21"/>
+        </svg>
+      </span>
+      <span class="overflow-clip"><span class="startup-letter" style="--letter:0">S</span><span class="startup-letter" style="--letter:1">m</span><span class="startup-letter" style="--letter:2">a</span><span class="startup-letter" style="--letter:3">r</span><span class="startup-letter" style="--letter:4">t</span> <span class="brand-accent"><span class="startup-letter" style="--letter:5">L</span><span class="startup-letter" style="--letter:6">o</span><span class="startup-letter" style="--letter:7">a</span><span class="startup-letter" style="--letter:8">n</span></span></span>
+    </div>
+  </div>
+  <header dir="ltr" class="page-enter border-b border-line [--enter-offset:-6px]">
+    <div class="mx-auto grid max-w-[1280px] grid-cols-[1fr_auto] items-center gap-x-3 px-4 sm:px-8 md:grid-cols-[1fr_auto_1fr] lg:px-10">
+      <a href="../index.html" data-page-link="prediction" lang="en" class="inline-flex h-16 w-fit items-center rounded-sm text-lg md:h-[73px]">
+        <span id="header-brand" class="brand-lockup">
+          <span class="brand-mark brand-accent" aria-hidden="true">
+            <span data-icon="chart-no-axes-combined"></span>
+          </span>
+          <span>Smart <span class="brand-accent">Loan</span></span>
+        </span>
+      </a>
+
+      <nav class="col-span-2 row-start-2 grid h-11 grid-cols-[4.5rem_6.25rem_2.75rem] items-stretch gap-6 text-sm font-medium text-muted md:col-span-1 md:col-start-2 md:row-start-1 md:h-[73px] md:gap-8" data-label="primaryNav">
+        <a href="../index.html" data-page-link="prediction" class="nav-item"><span dir="auto" class="nav-label" data-i18n="prediction">Prediction</span></a>
+        <a href="../pages/model-insights.html" data-page-link="model-insights" class="nav-item" aria-current="page"><span dir="auto" class="nav-label" data-i18n="insights">Model Insights</span></a>
+        <a href="../pages/about.html" data-page-link="about" class="nav-item"><span dir="auto" class="nav-label" data-i18n="about">About</span></a>
+      </nav>
+
+      <div class="col-start-2 row-start-1 flex items-center gap-2 justify-self-end md:col-start-3">
+        <button id="language-toggle" type="button" class="header-switch w-19 max-[359px]:w-16" aria-label="Switch to Persian">
+          <span class="header-switch-track grid grid-cols-2 place-items-center px-1" dir="ltr" aria-hidden="true">
+            <span class="language-thumb absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-accent"></span>
+            <span class="language-option" lang="en">EN</span>
+            <span class="language-option" lang="fa">فا</span>
+          </span>
+        </button>
+        <button id="theme-toggle" type="button" class="header-switch w-17 max-[359px]:w-14" aria-label="Switch to light mode">
+          <span class="header-switch-track theme-track" aria-hidden="true"><span class="theme-thumb"></span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="prediction" hidden class="mx-auto max-w-[1280px] px-4 pt-9 pb-12 sm:px-8 sm:pt-11 lg:px-10 lg:pt-14">
+    <div class="page-enter mb-6 border-b border-line pb-5 [--enter-delay:60ms] sm:mb-7 sm:pb-6">
+      <h1 tabindex="-1" class="text-[clamp(1.875rem,4.25vw,3rem)] leading-[1.15] font-bold ltr:tracking-[-0.045em]" data-i18n="pageTitle">Loan eligibility prediction</h1>
+      <p class="mt-3 text-sm leading-relaxed text-muted sm:text-base" data-i18n="subtitle">Explore the loan application.</p>
+    </div>
+
+    <div class="mx-auto grid items-stretch gap-5 lg:max-w-xl lg:gap-6 lg:has-[#prediction-result:not([hidden])]:max-w-none lg:has-[#prediction-result:not([hidden])]:grid-cols-[minmax(0,54fr)_minmax(0,46fr)]">
+      <section aria-labelledby="applicant-title" class="panel page-enter flex h-[46rem] min-w-0 flex-col [--enter-delay:120ms]">
+        <div class="panel-heading flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <h2 id="applicant-title" class="text-lg font-semibold ltr:tracking-tight sm:text-xl" data-i18n="applicant">Applicant Details</h2>
+          <p id="step-number" class="text-xs font-medium text-muted sm:text-sm">Step 1 of 3</p>
+        </div>
+
+        <div class="flex min-h-0 flex-1 flex-col px-4 pt-5 sm:px-7 sm:pt-6">
+          <ol id="stepper" class="stepper mb-5 shrink-0 border-b border-line pb-5 sm:mb-6 sm:pb-6" data-label="steps"></ol>
+
+          <form id="loan-form" class="flex min-h-0 flex-1 flex-col" novalidate>
+            <div class="relative -mx-2 flex min-h-0 flex-1 flex-col">
+              <div id="stage-content" class="min-h-0 flex-1 touch-pan-x touch-pinch-zoom overflow-x-hidden overflow-y-auto px-2 py-1">
+                <div id="stage-body">
+                  <div class="mb-4">
+                    <h3 id="stage-title" tabindex="-1" class="scroll-my-3 text-base font-semibold sm:text-lg"></h3>
+                    <p id="stage-description" class="mt-1 text-sm leading-relaxed text-muted"></p>
+                  </div>
+                  <div id="stage-fields" class="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2 sm:gap-y-0"></div>
+                  <output id="debt-to-income" for="annual_income current_debt" class="mb-2 block text-xs leading-relaxed text-muted" hidden></output>
+                  <output id="loan-to-income" for="annual_income loan_amount" class="mb-2 block text-xs leading-relaxed text-muted" hidden></output>
+                  <div id="model-field" class="mt-3 mb-2" hidden>
+                    <label for="prediction-model" class="mb-1.5 block text-sm font-medium" data-i18n="modelLabel">Prediction model</label>
+                    <div class="field-frame relative">
+                      <select id="prediction-model" class="field-control appearance-none pe-8">
+                        <option value="baseline" data-i18n="baseline">Baseline neural network</option>
+                        <option value="tuned_joblib" data-i18n="tuned_joblib">Tuned neural network (Joblib)</option>
+                        <option value="tuned_npz" data-i18n="tuned_npz">Tuned neural network (NPZ)</option>
+                        <option value="all" data-i18n="compareAll">Compare all models</option>
+                      </select>
+                      <span data-icon="chevron-down" class="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div id="stage-scroll-indicator" class="scroll-indicator absolute inset-y-1 end-0" aria-hidden="true">
+                <div class="scroll-indicator-thumb"></div>
+              </div>
+            </div>
+
+            <div class="mt-2 flex shrink-0 items-center justify-between gap-3 border-t border-line py-4 sm:py-5">
+              <button id="reset" type="reset" class="secondary-button">
+                <span data-icon="rotate-ccw" class="size-4" aria-hidden="true"></span>
+                <span data-i18n="reset">Reset</span>
+              </button>
+              <button id="back" type="button" class="secondary-button" hidden>
+                <span data-icon="arrow-left" class="directional-icon size-4" aria-hidden="true"></span>
+                <span data-i18n="back">Back</span>
+              </button>
+              <button id="next" type="submit" class="primary-button ms-auto" disabled>
+                <span id="next-label">Next</span>
+                <span data-icon="arrow-right" class="directional-icon size-4" aria-hidden="true"></span>
+              </button>
+              <button id="cancel-prediction" type="button" class="secondary-button ms-auto" hidden>
+                <span data-i18n="cancelPrediction">Cancel prediction</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="prediction-result" aria-labelledby="result-title" class="panel page-enter flex min-w-0 scroll-mt-4 flex-col lg:[--enter-delay:100ms]" hidden>
+        <div class="panel-heading flex items-center gap-2.5">
+          <span data-icon="gauge" class="size-5 shrink-0 text-muted" aria-hidden="true"></span>
+          <h2 id="result-title" tabindex="-1" class="text-lg font-semibold ltr:tracking-tight sm:text-xl" data-i18n="result">Prediction Result</h2>
+        </div>
+
+        <div class="flex flex-1 flex-col items-center justify-center px-5 pt-9 pb-10 text-center sm:px-7 sm:py-12">
+          <h3 id="result-model" class="mb-4 text-base font-semibold" hidden></h3>
+          <figure id="single-result" class="w-full" hidden>
+            <div class="relative mx-auto w-full max-w-[280px]">
+              <div class="gauge-canvas" aria-hidden="true"><canvas id="gauge"></canvas></div>
+              <span id="gauge-value" class="gauge-readout text-4xl leading-none font-medium sm:text-5xl" dir="auto" aria-hidden="true">—</span>
+            </div>
+            <figcaption class="mt-4 text-sm font-medium text-muted">
+              <span id="gauge-caption">Approval probability</span>
+              <span id="gauge-accessible-value" class="sr-only"></span>
+            </figcaption>
+          </figure>
+          <p id="single-class" class="mt-5 text-sm font-semibold" hidden></p>
+          <p id="single-threshold" class="mt-1 text-xs text-muted" hidden></p>
+          <ul id="comparison" class="w-full divide-y divide-line text-start" hidden></ul>
+          <p id="result-status" class="mx-auto mt-7 max-w-[35ch] text-sm leading-relaxed text-muted" role="status"></p>
+          <ul id="prediction-warnings" class="mt-4 w-full list-disc space-y-1 ps-5 text-start text-xs leading-relaxed text-accent" hidden></ul>
+        </div>
+
+        <p class="border-t border-line px-4 py-4 text-center text-xs leading-relaxed text-muted sm:px-7 sm:py-5" data-i18n="decisionSupport">
+          For decision support only. Your lender makes the final decision.
+        </p>
+      </section>
+    </div>
+  </main>
+
+    <div class="insights-loader pointer-events-none fixed inset-x-0 top-0 z-40 h-0.5 overflow-hidden" aria-hidden="true">
+    <div class="h-full bg-accent"></div>
+  </div>
+
+  <main id="model-insights" class="mx-auto max-w-6xl px-4 pt-9 pb-14 sm:px-8 sm:pt-12 lg:px-10 lg:pt-16">
+    <div class="page-enter border-b border-line pb-7 sm:pb-9">
+      <h1 tabindex="-1" class="text-[clamp(1.875rem,4.25vw,3rem)] leading-[1.15] font-bold ltr:tracking-[-0.045em]" data-i18n="insights">Model Insights</h1>
+      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base" data-i18n="insightsIntro">Compare the three neural networks and see how they were trained, evaluated, and used to predict loan approval.</p>
+      <nav class="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-accent" data-label="insightsSections">
+        <a href="#model-performance" class="inline-flex min-h-11 items-center underline-offset-4 hover:underline" data-i18n="insightsPerformance">Model performance</a>
+        <a href="#model-training" class="inline-flex min-h-11 items-center underline-offset-4 hover:underline" data-i18n="insightsTrainingLink">Training</a>
+        <a href="#model-threshold" class="inline-flex min-h-11 items-center underline-offset-4 hover:underline" data-i18n="insightsThresholdLink">Decision threshold</a>
+        <a href="#model-limitations" class="inline-flex min-h-11 items-center underline-offset-4 hover:underline" data-i18n="insightsLimitations">Limitations</a>
+      </nav>
+    </div>
+
+    <section id="model-performance" class="insights-reveal scroll-mt-6 border-b border-line py-8 sm:py-10" aria-labelledby="model-performance-title">
+      <h2 id="model-performance-title" class="text-xl font-semibold sm:text-2xl" data-i18n="insightsPerformance">Model performance</h2>
+      <p class="mt-2 max-w-3xl text-sm leading-relaxed text-muted sm:text-base" data-i18n="insightsPerformanceIntro">The notebook compares all three networks on the same 7,500 validation records.</p>
+
+      <div class="panel mt-5 overflow-hidden">
+        <table class="w-full table-fixed border-collapse text-start text-xs sm:text-sm">
+          <caption class="border-b border-line bg-accent-wash px-3 py-3 text-start font-semibold sm:px-5" data-i18n="insightsValidation">Validation results</caption>
+          <thead class="border-b border-line text-muted">
+            <tr>
+              <th scope="col" class="w-[36%] px-3 py-3 text-start font-medium sm:w-2/5 sm:px-5" data-i18n="insightsModel">Model</th>
+              <th scope="col" class="px-1 py-3 text-center font-medium" data-i18n="insightsAccuracy">Accuracy</th>
+              <th scope="col" class="px-1 py-3 text-center font-medium" dir="ltr">F1</th>
+              <th scope="col" class="px-1 py-3 text-center font-medium" dir="ltr">ROC-AUC</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            <tr>
+              <th scope="row" class="px-3 py-4 text-start font-medium sm:px-5" data-i18n="insightsBaseline">Baseline</th>
+              <td class="text-center tabular-nums"><data value="0.9126666666666666" data-format="percent" dir="ltr">91.27%</data></td>
+              <td class="text-center tabular-nums"><data value="0.9212456414572562" data-format="decimal" dir="ltr">0.9212</data></td>
+              <td class="text-center tabular-nums"><data value="0.9759692227645959" data-format="decimal" dir="ltr">0.9760</data></td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-3 py-4 text-start font-medium sm:px-5" data-i18n="insightsJoblib">Tuned (Joblib)</th>
+              <td class="text-center tabular-nums"><data value="0.9185333333333333" data-format="percent" dir="ltr">91.85%</data></td>
+              <td class="text-center tabular-nums"><data value="0.9261452919134534" data-format="decimal" dir="ltr">0.9261</data></td>
+              <td class="text-center tabular-nums"><data value="0.9784294818993423" data-format="decimal" dir="ltr">0.9784</data></td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-3 py-4 text-start font-medium sm:px-5" data-i18n="insightsNpz">Tuned (NPZ)</th>
+              <td class="text-center tabular-nums"><data value="0.9161333333333334" data-format="percent" dir="ltr">91.61%</data></td>
+              <td class="text-center tabular-nums"><data value="0.9240979847954628" data-format="decimal" dir="ltr">0.9241</data></td>
+              <td class="text-center tabular-nums"><data value="0.9775886083765918" data-format="decimal" dir="ltr">0.9776</data></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 max-w-3xl text-sm leading-relaxed text-muted" data-i18n="insightsValidationNote">Accuracy is the share of correct predictions. F1 balances precision and recall for the approval class. ROC-AUC measures how well the model ranks approvals above declines across thresholds.</p>
+
+      <div class="insights-reveal mt-7 border-s-2 border-accent-line ps-4 sm:mt-8 sm:ps-5">
+        <h3 class="font-semibold" data-i18n="insightsTest">Test results · Tuned (NPZ)</h3>
+        <p class="mt-1.5 max-w-3xl text-sm leading-relaxed text-muted" data-i18n="insightsTestIntro">The notebook reports these results on a separate set of 7,500 records using the 50% threshold for class predictions.</p>
+        <dl class="mt-4 grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-5">
+          <div><dt class="text-xs text-muted sm:text-sm" data-i18n="insightsAccuracy">Accuracy</dt><dd class="mt-1 font-semibold tabular-nums"><data value="0.9137" data-format="percent" dir="ltr">91.37%</data></dd></div>
+          <div><dt class="text-xs text-muted sm:text-sm" data-i18n="insightsPrecision">Precision</dt><dd class="mt-1 font-semibold tabular-nums"><data value="0.9201" data-format="percent" dir="ltr">92.01%</data></dd></div>
+          <div><dt class="text-xs text-muted sm:text-sm" data-i18n="insightsRecall">Recall</dt><dd class="mt-1 font-semibold tabular-nums"><data value="0.9234" data-format="percent" dir="ltr">92.34%</data></dd></div>
+          <div><dt class="text-xs text-muted sm:text-sm"><bdi>F1</bdi></dt><dd class="mt-1 font-semibold tabular-nums"><data value="0.9218" data-format="decimal" dir="ltr">0.9218</data></dd></div>
+          <div><dt class="text-xs text-muted sm:text-sm"><bdi>ROC-AUC</bdi></dt><dd class="mt-1 font-semibold tabular-nums"><data value="0.9759" data-format="decimal" dir="ltr">0.9759</data></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="model-training" class="insights-reveal grid scroll-mt-6 gap-3 border-b border-line py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-10" aria-labelledby="model-training-title">
+      <h2 id="model-training-title" class="text-xl font-semibold sm:text-2xl" data-i18n="insightsTraining">How were the models trained?</h2>
+      <div class="max-w-prose space-y-4 text-sm leading-relaxed text-muted sm:text-base">
+        <p data-i18n="insightsTrainingData">The project uses a dataset of 50,000 loan applications labeled as approved or declined. The notebook split the records into 70% for training, 15% for validation, and 15% for testing.</p>
+        <p data-i18n="insightsPreprocessing">The models use 18 raw features. The form collects 15 and calculates three financial ratios. During preprocessing, the notebook fitted the categorical encoder and numeric scaler on the training set, then applied them to all splits.</p>
+        <p data-i18n="insightsArchitecture">Each model is a neural network with two hidden layers. The tuning process compared learning rates, layer sizes, and other settings on the validation set. Early stopping kept the weights from the epoch with the lowest validation loss.</p>
+      </div>
+    </section>
+
+    <section id="model-threshold" class="insights-reveal grid scroll-mt-6 gap-3 border-b border-line py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-10" aria-labelledby="model-threshold-title">
+      <h2 id="model-threshold-title" class="text-xl font-semibold sm:text-2xl" data-i18n="insightsThresholdLink">Decision threshold</h2>
+      <div class="max-w-prose space-y-4 text-sm leading-relaxed text-muted sm:text-base">
+        <p data-i18n="insightsThreshold">Each model outputs an estimated approval probability. At the dashboard’s 50% threshold, an estimate of 50% or higher maps to predicted approval, and a lower estimate maps to predicted decline.</p>
+        <p data-i18n="decisionSupport">For decision support only. Your lender makes the final decision.</p>
+      </div>
+    </section>
+
+    <a href="../index.html" data-page-link="prediction" class="insights-reveal secondary-button mt-7 inline-flex w-fit">
+      <span data-icon="arrow-left" class="directional-icon size-4" aria-hidden="true"></span>
+      <span data-i18n="insightsReturn">Back to prediction</span>
+    </a>
+  </main>
+
+
+    <main id="about" hidden class="mx-auto max-w-6xl px-4 pt-9 pb-14 sm:px-8 sm:pt-12 lg:px-10 lg:pt-16">
+    <div class="page-enter border-b border-line pb-7 sm:pb-9">
+      <h1 tabindex="-1" class="text-[clamp(1.875rem,4.25vw,3rem)] leading-[1.15] font-bold ltr:tracking-[-0.045em]" data-i18n="aboutTitle">About Smart Loan Prediction</h1>
+      <div class="mt-4 max-w-2xl space-y-3 text-sm leading-relaxed text-muted sm:text-base">
+        <p data-i18n="aboutIntro">Smart Loan Prediction is a dashboard for exploring loan eligibility prediction. Enter sample application details to see the estimated approval probability and compare model results.</p>
+        <p data-i18n="decisionSupport">For decision support only. Your lender makes the final decision.</p>
+      </div>
+      <a href="../pages/model-insights.html" data-page-link="model-insights" class="mt-3 inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-accent underline-offset-4 hover:underline">
+        <span data-i18n="aboutExploreModels">Explore model training and results</span>
+        <span data-icon="arrow-right" class="directional-icon size-4" aria-hidden="true"></span>
+      </a>
+    </div>
+
+    <section class="panel page-enter mt-7 px-4 py-7 [--enter-delay:100ms] sm:mt-9 sm:px-6 sm:py-9 lg:px-7" aria-labelledby="team-title">
+      <div class="mb-6 text-center sm:mb-8">
+        <span class="inline-grid h-8 w-14 place-items-center rounded-full border border-line bg-page text-accent" aria-hidden="true">
+          <span data-icon="users-round" class="size-5"></span>
+        </span>
+        <h2 id="team-title" class="mt-3 text-xl font-semibold ltr:tracking-tight sm:text-2xl" data-i18n="aboutTeam">Meet our team</h2>
+      </div>
+
+      <ul class="grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 lg:grid-cols-3 lg:gap-4 lg:px-4">
+        <li class="min-w-0 lg:ltr:-translate-x-2 lg:rtl:translate-x-2">
+          <a class="team-profile group" href="https://github.com/mohammadaminheidary" target="_blank" rel="noopener noreferrer" aria-labelledby="team-amin">
+            <span class="team-avatar" aria-hidden="true">
+              <span dir="ltr">AH</span><img width="200" height="200" alt="" decoding="async" referrerpolicy="no-referrer" hidden>
+            </span>
+            <span class="min-w-0">
+              <span id="team-amin" class="block font-semibold" data-i18n="teamAmin">Amin Heidary</span>
+              <span class="team-github" dir="ltr">
+                <span data-icon="github" class="size-3.5" aria-hidden="true"></span>
+                <span class="min-w-0 wrap-anywhere">@mohammadaminheidary</span>
+              </span>
+            </span>
+          </a>
+        </li>
+        <li class="min-w-0 lg:ltr:-translate-x-2 lg:rtl:translate-x-2">
+          <a class="team-profile group" href="https://github.com/THEREALSER" target="_blank" rel="noopener noreferrer" aria-labelledby="team-saeed">
+            <span class="team-avatar" aria-hidden="true">
+              <span dir="ltr">SE</span><img width="200" height="200" alt="" decoding="async" referrerpolicy="no-referrer" hidden>
+            </span>
+            <span class="min-w-0">
+              <span id="team-saeed" class="block font-semibold" data-i18n="teamSaeed">Saeed Elhami Rad</span>
+              <span class="team-github" dir="ltr">
+                <span data-icon="github" class="size-3.5" aria-hidden="true"></span>
+                <span class="min-w-0 wrap-anywhere">@THEREALSER</span>
+              </span>
+            </span>
+          </a>
+        </li>
+        <li class="min-w-0 lg:ltr:-translate-x-2 lg:rtl:translate-x-2">
+          <a class="team-profile group" href="https://github.com/SamaHeidardoost" target="_blank" rel="noopener noreferrer" aria-labelledby="team-sama">
+            <span class="team-avatar" aria-hidden="true">
+              <span dir="ltr">SH</span><img width="200" height="200" alt="" decoding="async" referrerpolicy="no-referrer" hidden>
+            </span>
+            <span class="min-w-0">
+              <span id="team-sama" class="block font-semibold" data-i18n="teamSama">Sama Heidardoost</span>
+              <span class="team-github" dir="ltr">
+                <span data-icon="github" class="size-3.5" aria-hidden="true"></span>
+                <span class="min-w-0 wrap-anywhere">@SamaHeidardoost</span>
+              </span>
+            </span>
+          </a>
+        </li>
+        <li class="min-w-0 lg:ltr:translate-x-2 lg:rtl:-translate-x-2">
+          <a class="team-profile group" href="https://github.com/ElhamFakharian" target="_blank" rel="noopener noreferrer" aria-labelledby="team-elham">
+            <span class="team-avatar" aria-hidden="true">
+              <span dir="ltr">EF</span><img width="200" height="200" alt="" decoding="async" referrerpolicy="no-referrer" hidden>
+            </span>
+            <span class="min-w-0">
+              <span id="team-elham" class="block font-semibold" data-i18n="teamElham">Elham Fakharian</span>
+              <span class="team-github" dir="ltr">
+                <span data-icon="github" class="size-3.5" aria-hidden="true"></span>
+                <span class="min-w-0 wrap-anywhere">@ElhamFakharian</span>
+              </span>
+            </span>
+          </a>
+        </li>
+        <li class="min-w-0 lg:ltr:translate-x-2 lg:rtl:-translate-x-2">
+          <a class="team-profile group" href="https://github.com/hsti-kn" target="_blank" rel="noopener noreferrer" aria-labelledby="team-hasti">
+            <span class="team-avatar" aria-hidden="true">
+              <span dir="ltr">H</span><img width="200" height="200" alt="" decoding="async" referrerpolicy="no-referrer" hidden>
+            </span>
+            <span class="min-w-0">
+              <span id="team-hasti" class="block font-semibold" data-i18n="teamHasti">Hasti</span>
+              <span class="team-github" dir="ltr">
+                <span data-icon="github" class="size-3.5" aria-hidden="true"></span>
+                <span class="min-w-0 wrap-anywhere">@hsti-kn</span>
+              </span>
+            </span>
+          </a>
+        </li>
+        <li class="min-w-0 lg:ltr:translate-x-2 lg:rtl:-translate-x-2">
+          <a class="team-profile group" href="https://github.com/Helliaa-elp" target="_blank" rel="noopener noreferrer" aria-labelledby="team-helia">
+            <span class="team-avatar" aria-hidden="true">
+              <span dir="ltr">H</span><img width="200" height="200" alt="" decoding="async" referrerpolicy="no-referrer" hidden>
+            </span>
+            <span class="min-w-0">
+              <span id="team-helia" class="block font-semibold" data-i18n="teamHelia">Helia</span>
+              <span class="team-github" dir="ltr">
+                <span data-icon="github" class="size-3.5" aria-hidden="true"></span>
+                <span class="min-w-0 wrap-anywhere">@Helliaa-elp</span>
+              </span>
+            </span>
+          </a>
+        </li>
+        <li class="min-w-0 lg:col-start-2">
+          <a class="team-profile group" href="https://github.com/hossaen138" target="_blank" rel="noopener noreferrer" aria-labelledby="team-hossaen">
+            <span class="team-avatar" aria-hidden="true">
+              <span dir="ltr">H</span><img width="200" height="200" alt="" decoding="async" referrerpolicy="no-referrer" hidden>
+            </span>
+            <span class="min-w-0">
+              <span id="team-hossaen" class="block font-semibold" dir="ltr">hossaen138</span>
+              <span class="team-github" dir="ltr">
+                <span data-icon="github" class="size-3.5" aria-hidden="true"></span>
+                <span class="min-w-0 wrap-anywhere">@hossaen138</span>
+              </span>
+            </span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+
+  <div id="page-scroll-indicator" class="scroll-indicator fixed end-0 top-1 z-30 h-[calc(100dvh-0.5rem)]" aria-hidden="true">
+    <div class="scroll-indicator-thumb"></div>
+  </div>
+
+</body>
+</html>
