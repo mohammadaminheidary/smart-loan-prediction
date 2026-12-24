@@ -1,14 +1,16 @@
+import { aboutMessages } from './about-translations.js';
+import { insightsMessages } from './insights-translations.js';
 import { browserPredictions, livePredictions } from './prediction-provider.js';
 
 const messages = {
   en: {
+    ...insightsMessages.en,
+    ...aboutMessages.en,
     documentTitle: 'Smart Loan Prediction',
     primaryNav: 'Main navigation',
     prediction: 'Prediction',
     insights: 'Model Insights',
     about: 'About',
-    insightsCopy: 'Choose a model to see a fixed sample result, or compare all three. The examples use a 50% approval threshold.',
-    aboutCopy: 'Smart Loan demonstrates the loan eligibility workflow with simulated results. Your entries stay in this tab.',
     pageTitle: 'Loan eligibility prediction',
     subtitle: 'Try the loan application with simulated predictions.',
     applicant: 'Applicant Details',
@@ -112,16 +114,15 @@ const messages = {
     lightMode: 'Switch to light mode',
     darkMode: 'Switch to dark mode',
     switchLanguage: 'Switch to Persian',
-    close: 'Close',
   },
   fa: {
+    ...insightsMessages.fa,
+    ...aboutMessages.fa,
     documentTitle: 'پیش‌بینی وام اسمارت',
     primaryNav: 'ناوبری اصلی',
     prediction: 'پیش‌بینی',
     insights: 'دربارهٔ مدل',
     about: 'درباره',
-    insightsCopy: 'برای دیدن یک نتیجهٔ نمونه، مدل دلخواه را انتخاب کنید یا هر سه مدل را مقایسه کنید. آستانهٔ تأیید در نمونه‌ها ۵۰٪ است.',
-    aboutCopy: 'اسمارت وام مراحل درخواست وام را با نتایج شبیه‌سازی‌شده نمایش می‌دهد. اطلاعات واردشده در همین زبانه می‌ماند.',
     pageTitle: 'پیش‌بینی شرایط دریافت وام',
     subtitle: 'فرایند درخواست وام را با پیش‌بینی‌های شبیه‌سازی‌شده امتحان کنید.',
     applicant: 'مشخصات متقاضی',
@@ -225,26 +226,17 @@ const messages = {
     lightMode: 'تغییر به حالت روشن',
     darkMode: 'تغییر به حالت تیره',
     switchLanguage: 'تغییر زبان به انگلیسی',
-    close: 'بستن',
   },
 };
 
 if (livePredictions || browserPredictions) {
   Object.assign(messages.en, {
     subtitle: 'Try the trained models with sample application data.',
-    insightsCopy: 'Choose a trained model or compare all three. Each uses a 50% approval threshold.',
-    aboutCopy: browserPredictions
-      ? 'The trained models run in your browser. Application data stays in this tab.'
-      : 'When you select Predict, your entries are sent to the prediction service. Use sample values for this demo.',
     loadingPrediction: browserPredictions ? 'Loading the trained models…' : 'Waiting for the prediction service…',
     successPrediction: 'Prediction complete.',
   });
   Object.assign(messages.fa, {
     subtitle: 'مدل‌های آموزش‌دیده را با داده‌های نمونه امتحان کنید.',
-    insightsCopy: 'یک مدل آموزش‌دیده را انتخاب کنید یا هر سه را مقایسه کنید. آستانهٔ تأیید هر مدل ۵۰٪ است.',
-    aboutCopy: browserPredictions
-      ? 'مدل‌های آموزش‌دیده در مرورگر اجرا می‌شوند. اطلاعات فرم در همین زبانه می‌ماند.'
-      : 'با انتخاب «پیش‌بینی»، اطلاعات فرم به سرویس پیش‌بینی ارسال می‌شود. برای این نسخهٔ نمایشی از داده‌های نمونه استفاده کنید.',
     loadingPrediction: browserPredictions ? 'در حال بارگذاری مدل‌های آموزش‌دیده…' : 'در انتظار پاسخ سرویس پیش‌بینی…',
     successPrediction: 'پیش‌بینی انجام شد.',
   });
@@ -279,8 +271,14 @@ export function translate(key, params = {}, style = 'decimal') {
   ));
 }
 
+export function translateTitle() {
+  const page = document.documentElement.dataset.page;
+  const titleKeys = { prediction: 'documentTitle', 'model-insights': 'insightsDocumentTitle', about: 'aboutDocumentTitle' };
+  document.title = translate(titleKeys[page]);
+}
+
 export function translateDocument() {
-  document.title = translate('documentTitle');
+  translateTitle();
   document.querySelectorAll('[data-i18n]').forEach((element) => {
     element.textContent = translate(element.dataset.i18n);
   });

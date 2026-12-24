@@ -1,0 +1,28 @@
+export const aboutMessages = {
+  en: {
+    aboutDocumentTitle: 'About | Smart Loan Prediction',
+    aboutTitle: 'About Smart Loan Prediction',
+    aboutIntro: 'Smart Loan Prediction is a dashboard for exploring loan eligibility prediction. Enter sample application details to see the estimated approval probability and compare model results.',
+    aboutExploreModels: 'Explore model training and results',
+    aboutTeam: 'Meet our team',
+    teamAmin: 'Amin Heidary',
+    teamSaeed: 'Saeed Elhami Rad',
+    teamSama: 'Sama Heidardoost',
+    teamElham: 'Elham Fakharian',
+    teamHasti: 'Hasti',
+    teamHelia: 'Helia',
+  },
+  fa: {
+    aboutDocumentTitle: 'درباره | پیش‌بینی وام اسمارت',
+    aboutTitle: 'دربارهٔ Smart Loan Prediction',
+    aboutIntro: 'Smart Loan Prediction داشبوردی برای بررسی فرایند پیش‌بینی شرایط دریافت وام است. با واردکردن اطلاعات نمونه، احتمال تأیید را ببینید و نتایج مدل‌ها را مقایسه کنید.',
+    aboutExploreModels: 'روش آموزش و نتایج مدل‌ها',
+    aboutTeam: 'با تیم پروژه آشنا شوید',
+    teamAmin: 'امین حیدری',
+    teamSaeed: 'سعید الهامی‌راد',
+    teamSama: 'سما حیدردوست',
+    teamElham: 'الهام فخاریان',
+    teamHasti: 'هستی',
+    teamHelia: 'هلیا',
+  },
+};

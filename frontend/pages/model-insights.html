@@ -1,0 +1,90 @@
+  <div class="insights-loader pointer-events-none fixed inset-x-0 top-0 z-40 h-0.5 overflow-hidden" aria-hidden="true">
+    <div class="h-full bg-accent"></div>
+  </div>
+
+  <main id="model-insights" hidden class="mx-auto max-w-6xl px-4 pt-9 pb-14 sm:px-8 sm:pt-12 lg:px-10 lg:pt-16">
+    <div class="page-enter border-b border-line pb-7 sm:pb-9">
+      <h1 tabindex="-1" class="text-[clamp(1.875rem,4.25vw,3rem)] leading-[1.15] font-bold ltr:tracking-[-0.045em]" data-i18n="insights">Model Insights</h1>
+      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base" data-i18n="insightsIntro">Compare the three neural networks and see how they were trained, evaluated, and used to predict loan approval.</p>
+      <nav class="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-accent" data-label="insightsSections">
+        <a href="#model-performance" class="inline-flex min-h-11 items-center underline-offset-4 hover:underline" data-i18n="insightsPerformance">Model performance</a>
+        <a href="#model-training" class="inline-flex min-h-11 items-center underline-offset-4 hover:underline" data-i18n="insightsTrainingLink">Training</a>
+        <a href="#model-threshold" class="inline-flex min-h-11 items-center underline-offset-4 hover:underline" data-i18n="insightsThresholdLink">Decision threshold</a>
+        <a href="#model-limitations" class="inline-flex min-h-11 items-center underline-offset-4 hover:underline" data-i18n="insightsLimitations">Limitations</a>
+      </nav>
+    </div>
+
+    <section id="model-performance" class="insights-reveal scroll-mt-6 border-b border-line py-8 sm:py-10" aria-labelledby="model-performance-title">
+      <h2 id="model-performance-title" class="text-xl font-semibold sm:text-2xl" data-i18n="insightsPerformance">Model performance</h2>
+      <p class="mt-2 max-w-3xl text-sm leading-relaxed text-muted sm:text-base" data-i18n="insightsPerformanceIntro">The notebook compares all three networks on the same 7,500 validation records.</p>
+
+      <div class="panel mt-5 overflow-hidden">
+        <table class="w-full table-fixed border-collapse text-start text-xs sm:text-sm">
+          <caption class="border-b border-line bg-accent-wash px-3 py-3 text-start font-semibold sm:px-5" data-i18n="insightsValidation">Validation results</caption>
+          <thead class="border-b border-line text-muted">
+            <tr>
+              <th scope="col" class="w-[36%] px-3 py-3 text-start font-medium sm:w-2/5 sm:px-5" data-i18n="insightsModel">Model</th>
+              <th scope="col" class="px-1 py-3 text-center font-medium" data-i18n="insightsAccuracy">Accuracy</th>
+              <th scope="col" class="px-1 py-3 text-center font-medium" dir="ltr">F1</th>
+              <th scope="col" class="px-1 py-3 text-center font-medium" dir="ltr">ROC-AUC</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            <tr>
+              <th scope="row" class="px-3 py-4 text-start font-medium sm:px-5" data-i18n="insightsBaseline">Baseline</th>
+              <td class="text-center tabular-nums"><data value="0.9126666666666666" data-format="percent" dir="ltr">91.27%</data></td>
+              <td class="text-center tabular-nums"><data value="0.9212456414572562" data-format="decimal" dir="ltr">0.9212</data></td>
+              <td class="text-center tabular-nums"><data value="0.9759692227645959" data-format="decimal" dir="ltr">0.9760</data></td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-3 py-4 text-start font-medium sm:px-5" data-i18n="insightsJoblib">Tuned (Joblib)</th>
+              <td class="text-center tabular-nums"><data value="0.9185333333333333" data-format="percent" dir="ltr">91.85%</data></td>
+              <td class="text-center tabular-nums"><data value="0.9261452919134534" data-format="decimal" dir="ltr">0.9261</data></td>
+              <td class="text-center tabular-nums"><data value="0.9784294818993423" data-format="decimal" dir="ltr">0.9784</data></td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-3 py-4 text-start font-medium sm:px-5" data-i18n="insightsNpz">Tuned (NPZ)</th>
+              <td class="text-center tabular-nums"><data value="0.9161333333333334" data-format="percent" dir="ltr">91.61%</data></td>
+              <td class="text-center tabular-nums"><data value="0.9240979847954628" data-format="decimal" dir="ltr">0.9241</data></td>
+              <td class="text-center tabular-nums"><data value="0.9775886083765918" data-format="decimal" dir="ltr">0.9776</data></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 max-w-3xl text-sm leading-relaxed text-muted" data-i18n="insightsValidationNote">Accuracy is the share of correct predictions. F1 balances precision and recall for the approval class. ROC-AUC measures how well the model ranks approvals above declines across thresholds.</p>
+
+      <div class="insights-reveal mt-7 border-s-2 border-accent-line ps-4 sm:mt-8 sm:ps-5">
+        <h3 class="font-semibold" data-i18n="insightsTest">Test results · Tuned (NPZ)</h3>
+        <p class="mt-1.5 max-w-3xl text-sm leading-relaxed text-muted" data-i18n="insightsTestIntro">The notebook reports these results on a separate set of 7,500 records using the 50% threshold for class predictions.</p>
+        <dl class="mt-4 grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-5">
+          <div><dt class="text-xs text-muted sm:text-sm" data-i18n="insightsAccuracy">Accuracy</dt><dd class="mt-1 font-semibold tabular-nums"><data value="0.9137" data-format="percent" dir="ltr">91.37%</data></dd></div>
+          <div><dt class="text-xs text-muted sm:text-sm" data-i18n="insightsPrecision">Precision</dt><dd class="mt-1 font-semibold tabular-nums"><data value="0.9201" data-format="percent" dir="ltr">92.01%</data></dd></div>
+          <div><dt class="text-xs text-muted sm:text-sm" data-i18n="insightsRecall">Recall</dt><dd class="mt-1 font-semibold tabular-nums"><data value="0.9234" data-format="percent" dir="ltr">92.34%</data></dd></div>
+          <div><dt class="text-xs text-muted sm:text-sm"><bdi>F1</bdi></dt><dd class="mt-1 font-semibold tabular-nums"><data value="0.9218" data-format="decimal" dir="ltr">0.9218</data></dd></div>
+          <div><dt class="text-xs text-muted sm:text-sm"><bdi>ROC-AUC</bdi></dt><dd class="mt-1 font-semibold tabular-nums"><data value="0.9759" data-format="decimal" dir="ltr">0.9759</data></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="model-training" class="insights-reveal grid scroll-mt-6 gap-3 border-b border-line py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-10" aria-labelledby="model-training-title">
+      <h2 id="model-training-title" class="text-xl font-semibold sm:text-2xl" data-i18n="insightsTraining">How were the models trained?</h2>
+      <div class="max-w-prose space-y-4 text-sm leading-relaxed text-muted sm:text-base">
+        <p data-i18n="insightsTrainingData">The project uses a dataset of 50,000 loan applications labeled as approved or declined. The notebook split the records into 70% for training, 15% for validation, and 15% for testing.</p>
+        <p data-i18n="insightsPreprocessing">The models use 18 raw features. The form collects 15 and calculates three financial ratios. During preprocessing, the notebook fitted the categorical encoder and numeric scaler on the training set, then applied them to all splits.</p>
+        <p data-i18n="insightsArchitecture">Each model is a neural network with two hidden layers. The tuning process compared learning rates, layer sizes, and other settings on the validation set. Early stopping kept the weights from the epoch with the lowest validation loss.</p>
+      </div>
+    </section>
+
+    <section id="model-threshold" class="insights-reveal grid scroll-mt-6 gap-3 border-b border-line py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-10" aria-labelledby="model-threshold-title">
+      <h2 id="model-threshold-title" class="text-xl font-semibold sm:text-2xl" data-i18n="insightsThresholdLink">Decision threshold</h2>
+      <div class="max-w-prose space-y-4 text-sm leading-relaxed text-muted sm:text-base">
+        <p data-i18n="insightsThreshold">Each model outputs an estimated approval probability. At the dashboard’s 50% threshold, an estimate of 50% or higher maps to predicted approval, and a lower estimate maps to predicted decline.</p>
+        <p data-i18n="decisionSupport">For decision support only. Your lender makes the final decision.</p>
+      </div>
+    </section>
+
+    <a href="./index.html" data-page-link="prediction" class="insights-reveal secondary-button mt-7 inline-flex w-fit">
+      <span data-icon="arrow-left" class="directional-icon size-4" aria-hidden="true"></span>
+      <span data-i18n="insightsReturn">Back to prediction</span>
+    </a>
+  </main>

@@ -98,44 +98,6 @@
     [data-scroll-indicator]::-webkit-scrollbar {
       display: none;
     }
-
-    #information {
-      scrollbar-color: var(--scrollbar-thumb) transparent;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      #information {
-        scrollbar-width: thin;
-      }
-
-      /* Auto lets the dialog's native scrollbar use the rounded pseudo-elements. */
-      @supports selector(::-webkit-scrollbar-thumb) {
-        #information {
-          scrollbar-color: auto;
-          scrollbar-width: auto;
-        }
-
-        #information::-webkit-scrollbar {
-          width: 8px;
-          height: 8px;
-        }
-
-        #information::-webkit-scrollbar-track {
-          background: transparent;
-        }
-
-        #information::-webkit-scrollbar-thumb {
-          border: 2px solid transparent;
-          border-radius: 9999px;
-          background: var(--scrollbar-thumb);
-          background-clip: padding-box;
-        }
-
-        #information::-webkit-scrollbar-thumb:hover {
-          background-color: var(--accent);
-        }
-      }
-    }
   }
 }
 
@@ -244,6 +206,22 @@
   }
 
   .nav-item:is(:hover, :focus-visible, [aria-current], [data-active]) .nav-label::after { scale: 1; }
+
+  .team-profile {
+    @apply flex h-full min-h-22 items-center gap-3 rounded-full border border-line bg-page p-2 pe-4 text-sm transition-colors hover:border-accent-line sm:gap-4 sm:text-base;
+  }
+
+  .team-github {
+    @apply mt-0.5 inline-flex max-w-full items-center gap-1.5 text-xs leading-relaxed text-muted group-hover:text-accent sm:text-sm;
+  }
+
+  .team-avatar {
+    @apply relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-accent-wash text-sm font-semibold text-accent sm:size-18;
+  }
+
+  .team-avatar img {
+    @apply absolute inset-0 size-full object-cover grayscale transition-[filter] duration-200 motion-reduce:transition-none group-hover:grayscale-0;
+  }
 
   .secondary-button, .primary-button {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition-colors duration-300;
@@ -489,6 +467,8 @@
   }
 
   [data-icon="user-round"] { --icon: url("../assets/icons/lucide/user-round.svg"); }
+  [data-icon="users-round"] { --icon: url("../assets/icons/lucide/users-round.svg"); }
+  [data-icon="github"] { --icon: url("../assets/icons/lucide/github.svg"); }
   [data-icon="wallet"] { --icon: url("../assets/icons/lucide/wallet.svg"); }
   [data-icon="file-text"] { --icon: url("../assets/icons/lucide/file-text.svg"); }
   [data-icon="check"] { --icon: url("../assets/icons/lucide/check.svg"); }
@@ -649,4 +629,64 @@
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
   }
+}
+
+/* Keep content visible without JavaScript and when reduced motion is requested. */
+.insights-loader { display: none; }
+
+/* A cached view is already loaded when it is shown again. */
+[data-in-app-navigation] main .page-enter { animation: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .team-profile:is(:hover, :focus-visible, :active) .team-github [data-icon="github"] {
+    animation: github-icon-tap 650ms ease-in-out;
+  }
+
+  .team-profile:is(:hover, :focus-visible, :active) .team-github > :last-child {
+    animation: github-handle-tap 650ms ease-out;
+  }
+
+  [data-insights-loading] .insights-loader { display: block; }
+
+  [data-insights-loading="pending"] .insights-loader > div {
+    width: 30%;
+    animation: insights-loading 800ms ease-in-out infinite alternate;
+  }
+
+  [data-insights-loading="complete"] .insights-loader {
+    animation: insights-loaded 420ms ease-out both;
+  }
+
+  .insights-reveal:not([data-reveal-pending]) {
+    transition: opacity 440ms ease-out, translate 440ms cubic-bezier(.2, .75, .3, 1);
+  }
+
+  .insights-reveal[data-reveal-pending]:not(:target, :focus-within) {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+@keyframes github-icon-tap {
+  0%, 100% { transform: none; }
+  18% { transform: translateX(-2px) rotate(-14deg); }
+  40% { transform: translate(3px, -5px) rotate(14deg); }
+  55% { transform: translateX(6px) rotate(8deg); }
+  72% { transform: translateX(-1px) rotate(-7deg); }
+}
+
+@keyframes github-handle-tap {
+  0%, 53%, 100% { transform: none; }
+  67% { transform: translateX(4px) rotate(2deg); }
+  85% { transform: translateX(-1px); }
+}
+
+@keyframes insights-loading {
+  from { translate: -100% 0; }
+  to { translate: 334% 0; }
+}
+
+@keyframes insights-loaded {
+  from { opacity: 1; }
+  to { opacity: 0; visibility: hidden; }
 }
