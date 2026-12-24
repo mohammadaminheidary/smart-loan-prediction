@@ -80,6 +80,7 @@ function createComparisonRow(list) {
 
 export function initPredictionResult() {
   const panel = document.querySelector('#prediction-result');
+  const page = panel.closest('main');
   const formPanel = document.querySelector('#loan-form').closest('section');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const stackedLayout = matchMedia('(width < 64rem)');
@@ -103,7 +104,7 @@ export function initPredictionResult() {
 
   function setPanelVisibility(hidden) {
     if (panel.hidden === hidden) return;
-    const animateLayout = !stackedLayout.matches && !reducedMotion.matches;
+    const animateLayout = !page.hidden && !stackedLayout.matches && !reducedMotion.matches;
     const previous = animateLayout ? formPanel.getBoundingClientRect() : undefined;
     formAnimation?.cancel();
     panel.hidden = hidden;
@@ -163,6 +164,7 @@ export function initPredictionResult() {
       warnings.hidden = !warnings.childElementCount;
     },
     present(moveFocus) {
+      if (page.hidden) return;
       if (moveFocus) title.focus({ preventScroll: true });
       const stacked = stackedLayout.matches;
       if (!stacked && !moveFocus) return;

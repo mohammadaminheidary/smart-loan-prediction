@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-theme="dark" class="has-[dialog[open]]:overflow-hidden motion-safe:scroll-smooth">
+<html lang="en" dir="ltr" data-theme="dark" data-page="prediction" class="motion-safe:scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,13 +17,22 @@
         root.dir = 'rtl';
       }
     } catch {}
+
+    const root = document.documentElement;
+    if (root.dataset.page === 'model-insights') {
+      root.dataset.insightsLoading = 'pending';
+      window.addEventListener('load', async () => {
+        await document.fonts?.ready;
+        if (root.dataset.insightsLoading === 'pending') root.dataset.insightsLoading = 'complete';
+      }, { once: true });
+    }
   </script>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="./css/style.css">
 </head>
 <body class="m-0 min-w-0 bg-page text-ink antialiased">
   <header dir="ltr" class="page-enter border-b border-line [--enter-offset:-6px]">
     <div class="mx-auto grid max-w-[1280px] grid-cols-[1fr_auto] items-center gap-x-3 px-4 sm:px-8 md:grid-cols-[1fr_auto_1fr] lg:px-10">
-      <a href="#prediction" lang="en" class="inline-flex h-16 w-fit items-center gap-2.5 rounded-sm text-lg font-bold tracking-tight [font-family:Inter,system-ui,sans-serif] md:h-[73px]">
+      <a href="./index.html" data-page-link="prediction" lang="en" class="inline-flex h-16 w-fit items-center gap-2.5 rounded-sm text-lg font-bold tracking-tight [font-family:Inter,system-ui,sans-serif] md:h-[73px]">
         <span class="grid size-8 place-items-center rounded-lg text-accent" aria-hidden="true">
           <span data-icon="chart-no-axes-combined" class="size-6"></span>
         </span>
@@ -31,9 +40,9 @@
       </a>
 
       <nav class="col-span-2 row-start-2 grid h-11 grid-cols-[4.5rem_6.25rem_2.75rem] items-stretch gap-6 text-sm font-medium text-muted md:col-span-1 md:col-start-2 md:row-start-1 md:h-[73px] md:gap-8" data-label="primaryNav">
-        <a href="#prediction" class="nav-item" aria-current="page"><span dir="auto" class="nav-label" data-i18n="prediction">Prediction</span></a>
-        <button type="button" class="nav-item" data-dialog="insights" aria-haspopup="dialog"><span dir="auto" class="nav-label" data-i18n="insights">Model Insights</span></button>
-        <button type="button" class="nav-item" data-dialog="about" aria-haspopup="dialog"><span dir="auto" class="nav-label" data-i18n="about">About</span></button>
+        <a href="./index.html" data-page-link="prediction" class="nav-item" aria-current="page"><span dir="auto" class="nav-label" data-i18n="prediction">Prediction</span></a>
+        <a href="./pages/model-insights.html" data-page-link="model-insights" class="nav-item"><span dir="auto" class="nav-label" data-i18n="insights">Model Insights</span></a>
+        <a href="./pages/about.html" data-page-link="about" class="nav-item"><span dir="auto" class="nav-label" data-i18n="about">About</span></a>
       </nav>
 
       <div class="col-start-2 row-start-1 flex items-center gap-2 justify-self-end md:col-start-3">
@@ -53,7 +62,7 @@
 
   <main id="prediction" class="mx-auto max-w-[1280px] px-4 pt-9 pb-12 sm:px-8 sm:pt-11 lg:px-10 lg:pt-14">
     <div class="page-enter mb-6 border-b border-line pb-5 [--enter-delay:60ms] sm:mb-7 sm:pb-6">
-      <h1 class="text-[clamp(1.875rem,4.25vw,3rem)] leading-[1.15] font-bold ltr:tracking-[-0.045em]" data-i18n="pageTitle">Loan eligibility prediction</h1>
+      <h1 tabindex="-1" class="text-[clamp(1.875rem,4.25vw,3rem)] leading-[1.15] font-bold ltr:tracking-[-0.045em]" data-i18n="pageTitle">Loan eligibility prediction</h1>
       <p class="mt-3 text-sm leading-relaxed text-muted sm:text-base" data-i18n="subtitle">Explore the loan application.</p>
     </div>
 
@@ -150,15 +159,9 @@
     </div>
   </main>
 
-  <dialog id="information" class="panel fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto overscroll-y-contain p-0 text-ink backdrop:bg-black/60" aria-labelledby="dialog-title">
-    <div class="panel-heading flex items-center justify-between gap-4">
-      <h2 id="dialog-title" class="text-lg font-semibold"></h2>
-      <button id="close-dialog" type="button" class="utility-button size-11 shrink-0" data-label="close" autofocus>
-        <span data-icon="x" class="size-4" aria-hidden="true"></span>
-      </button>
-    </div>
-    <p id="dialog-copy" class="px-4 py-5 text-sm leading-relaxed text-muted sm:px-7"></p>
-  </dialog>
+  <!-- model-insights -->
+
+  <!-- about -->
 
   <div id="page-scroll-indicator" class="scroll-indicator fixed end-0 top-1 z-30 h-[calc(100dvh-0.5rem)]" aria-hidden="true">
     <div class="scroll-indicator-thumb"></div>
