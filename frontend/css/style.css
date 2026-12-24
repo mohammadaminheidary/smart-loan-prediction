@@ -208,20 +208,25 @@
   :root[lang="en"] .language-option[lang="en"],
   :root[lang="fa"] .language-option[lang="fa"] { @apply text-accent-ink; }
 
+  .theme-track { container-type: inline-size; }
+
   .theme-thumb {
-    @apply absolute top-1 size-6 rounded-full bg-accent;
-    inset-inline-start: calc(100% - 1.75rem);
+    @apply absolute top-1 left-1 size-6 rounded-full bg-accent;
+    /* WebKit interpolates transforms alongside the cutout animation.
+       Travel is the track width minus the thumb and its two 0.25rem gaps. */
+    --theme-thumb-travel: calc(100cqw - 2rem);
+    transform: translateX(var(--theme-thumb-travel));
     /* The animated circular cutout closes as the crescent becomes a sun. */
     mask-image: radial-gradient(circle at 5px 5px,
       transparent max(0px, calc(var(--theme-cutout-radius) - .5px)),
       #000 calc(var(--theme-cutout-radius) + .5px));
     transition: background-color var(--theme-duration) var(--theme-ease),
-      inset-inline-start var(--theme-duration) var(--theme-ease),
+      transform var(--theme-duration) var(--theme-ease),
       --theme-cutout-radius var(--theme-duration) var(--theme-ease);
   }
 
   [data-theme="light"] .theme-thumb {
-    inset-inline-start: .25rem;
+    transform: translateX(0);
     --theme-cutout-radius: -.5px;
   }
 
@@ -622,12 +627,12 @@
 @keyframes theme-thumb-motion {
   from {
     background-color: var(--accent-dark-theme);
-    inset-inline-start: calc(100% - 1.75rem);
+    transform: translateX(var(--theme-thumb-travel));
     --theme-cutout-radius: 10.5px;
   }
   to {
     background-color: var(--accent-light-theme);
-    inset-inline-start: .25rem;
+    transform: translateX(0);
     --theme-cutout-radius: -.5px;
   }
 }

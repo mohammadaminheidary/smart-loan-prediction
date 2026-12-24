@@ -23,7 +23,8 @@ export function initThemeToggle(button, renderTheme, skipLanguageTransition) {
   });
 
   button.addEventListener('click', () => {
-    selectedTheme = selectedTheme === 'light' ? 'dark' : 'light';
+    const currentTheme = transition ? selectedTheme : root.dataset.theme;
+    selectedTheme = currentTheme === 'light' ? 'dark' : 'light';
     const interruptedLanguage = skipLanguageTransition();
 
     if (transition || interruptedLanguage || !document.startViewTransition || reducedMotion.matches) {
