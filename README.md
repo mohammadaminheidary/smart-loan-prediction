@@ -57,6 +57,7 @@ The models are `baseline`, `tuned_joblib`, and `tuned_npz`. A probability greate
   <img src="https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white" alt="Vite 8">
   <img src="https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4">
   <img src="https://img.shields.io/badge/Chart.js-4-ff6384?style=flat-square&logo=chartdotjs&logoColor=white" alt="Chart.js 4">
+  <img src="https://img.shields.io/badge/Jupyter-Notebook-f37626?style=flat-square&logo=jupyter&logoColor=white" alt="Jupyter Notebook">
   <img src="https://img.shields.io/badge/Inter_%2B_Vazirmatn-Fonts-374151?style=flat-square" alt="Inter and Vazirmatn fonts">
   <img src="https://img.shields.io/badge/Lucide-Local_SVG_icons-f59e0b?style=flat-square" alt="Local Lucide SVG icons">
 </p>
