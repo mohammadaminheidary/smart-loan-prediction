@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: smart-loan-prediction-api
+    runtime: python
+    plan: free
+    branch: codex/pages-live-deployment
+    buildCommand: python -m pip install -r backend/requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT --no-access-log
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: '3.13.17'
+      - key: SMART_LOAN_PAGES_ORIGIN
+        value: https://mohammadaminheidary.github.io

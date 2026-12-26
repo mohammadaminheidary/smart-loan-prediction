@@ -9,6 +9,10 @@ venv/
 env/
 ENV/
 
+# Frontend
+/frontend/node_modules/
+/frontend/dist/
+
 # Environment variables and local secrets
 .env
 .env.*
@@ -34,3 +38,5 @@ results/reports/*
 .DS_Store
 .vscode/
 .idea/
+
+todo.html
