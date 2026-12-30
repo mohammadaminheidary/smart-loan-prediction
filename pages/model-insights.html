@@ -34,8 +34,8 @@
       }, { once: true });
     }
   </script>
-  <script type="module" crossorigin src="/smart-loan-prediction/assets/main-CCLID4cB.js"></script>
-  <link rel="stylesheet" crossorigin href="/smart-loan-prediction/assets/main-Dsmq9JRT.css">
+  <script type="module" crossorigin src="/smart-loan-prediction/assets/main-DAZU-d8u.js"></script>
+  <link rel="stylesheet" crossorigin href="/smart-loan-prediction/assets/main-1ME0J597.css">
 </head>
 <body class="m-0 min-w-0 bg-page text-ink antialiased">
   <div id="startup-screen" class="fixed inset-0 z-50 hidden place-items-center" dir="ltr" lang="en" aria-hidden="true">
@@ -192,8 +192,16 @@
 
   <main id="model-insights" class="mx-auto grid max-w-6xl grid-cols-[1.75rem_minmax(0,1fr)] gap-x-2 px-2 pt-9 pb-14 sm:gap-x-4 sm:px-6 sm:pt-12 lg:px-8 lg:pt-16">
     <div class="insights-rail relative" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-label="insightsReadingProgress" aria-label="Page progress">
-      <span class="absolute inset-0 mx-auto w-px bg-line" aria-hidden="true"></span>
-      <span class="insights-rail-fill absolute inset-0 mx-auto w-px origin-top bg-accent" aria-hidden="true"></span>
+      <svg class="pointer-events-none absolute inset-0 size-full" aria-hidden="true">
+        <defs>
+          <clipPath id="insights-progress-clip">
+            <rect width="100%" height="0" data-insights-fill></rect>
+          </clipPath>
+        </defs>
+        <path class="fill-none stroke-line" data-insights-path></path>
+        <path class="fill-none stroke-accent" clip-path="url(#insights-progress-clip)" data-insights-path></path>
+        <g data-insights-markers></g>
+      </svg>
     </div>
     <div class="min-w-0">
     <div class="page-enter border-b border-line pb-7 sm:pb-9">
