@@ -1,10 +1,15 @@
+import { initChartDisclosures } from './chart-disclosures.js';
+import { initReadingProgress } from './insights-reading-progress.js';
 import { translate } from './translations.js';
 
 export function initInsights() {
+  const page = document.querySelector('#model-insights');
   const metrics = document.querySelectorAll('#model-insights data[data-format]');
   const canvases = document.querySelectorAll('[data-insights-chart]');
   const charts = new Map();
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const readingProgress = initReadingProgress(page);
+  const destroyDisclosures = initChartDisclosures(page, motion);
   let chartModule;
   let chartObserver;
   let observing = false;
@@ -38,6 +43,7 @@ export function initInsights() {
 
   return {
     renderLanguage() {
+      readingProgress.renderLanguage();
       const locale = document.documentElement.lang;
       const percent = new Intl.NumberFormat(locale, {
         style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2,
@@ -54,6 +60,7 @@ export function initInsights() {
     renderCharts,
 
     observeReveals() {
+      readingProgress.schedule();
       if (observing) return;
       observing = true;
       if (!('IntersectionObserver' in window)) {
@@ -88,6 +95,8 @@ export function initInsights() {
 
     destroy() {
       disposed = true;
+      readingProgress.destroy();
+      destroyDisclosures();
       chartObserver?.disconnect();
       motion.removeEventListener('change', renderCharts);
       for (const chart of charts.values()) chart.destroy();

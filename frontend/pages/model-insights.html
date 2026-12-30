@@ -2,7 +2,31 @@
     <div class="h-full bg-accent"></div>
   </div>
 
-  <main id="model-insights" hidden class="mx-auto max-w-6xl px-4 pt-9 pb-14 sm:px-8 sm:pt-12 lg:px-10 lg:pt-16">
+  <main id="model-insights" hidden class="mx-auto grid max-w-6xl grid-cols-[1.75rem_minmax(0,1fr)] gap-x-2 px-2 pt-9 pb-14 sm:gap-x-4 sm:px-6 sm:pt-12 lg:px-8 lg:pt-16">
+    <nav class="insights-rail sticky z-10 self-start" data-label="insightsSections" aria-label="On this page">
+      <div class="relative mx-auto h-[clamp(9rem,42dvh,18rem)]" data-insights-track>
+        <span class="pointer-events-none absolute inset-y-0 inset-x-0 mx-auto w-px bg-line" aria-hidden="true"></span>
+        <span class="insights-rail-fill pointer-events-none absolute inset-x-0 top-0 mx-auto w-px bg-accent" aria-hidden="true"></span>
+        <a href="#model-performance" class="insights-rail-link group" style="--section-point: 14%">
+          <span class="insights-rail-label" data-i18n="insightsPerformance">Model performance</span>
+        </a>
+        <a href="#model-comparison" class="insights-rail-link group" style="--section-point: 32%">
+          <span class="insights-rail-label" data-i18n="insightsComparison">Model comparison</span>
+        </a>
+        <a href="#model-training" class="insights-rail-link group" style="--section-point: 50%">
+          <span class="insights-rail-label" data-i18n="insightsTrainingLink">Training</span>
+        </a>
+        <a href="#model-threshold" class="insights-rail-link group" style="--section-point: 68%">
+          <span class="insights-rail-label" data-i18n="insightsThresholdLink">Decision threshold</span>
+        </a>
+        <a href="#model-limitations" class="insights-rail-link group" style="--section-point: 86%">
+          <span class="insights-rail-label" data-i18n="insightsLimitations">Limitations</span>
+        </a>
+        <span class="insights-rail-thumb pointer-events-none absolute inset-x-0 mx-auto size-3 -translate-y-1/2 rounded-full border-2 border-page bg-accent" aria-hidden="true"></span>
+      </div>
+      <span class="mt-3 block text-center text-[10px] font-medium tabular-nums text-muted" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-label="insightsReadingProgress" aria-label="Page progress" dir="ltr">0%</span>
+    </nav>
+    <div class="min-w-0">
     <div class="page-enter border-b border-line pb-7 sm:pb-9">
       <h1 tabindex="-1" class="text-[clamp(1.875rem,4.25vw,3rem)] leading-[1.15] font-bold ltr:tracking-[-0.045em]" data-i18n="insights">Model Insights</h1>
       <p class="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base" data-i18n="insightsIntro">See how the dashboard’s neural networks and the notebook’s other loan approval models performed.</p>
@@ -69,14 +93,14 @@
         <figure class="min-w-0" aria-labelledby="confusion-chart-title">
           <h3 id="confusion-chart-title" class="font-semibold" data-i18n="insightsConfusionChart">Test set predictions by actual outcome</h3>
           <div class="relative mt-3 h-64 sm:h-72">
-            <canvas data-insights-chart="confusion" aria-hidden="true"></canvas>
+            <canvas class="max-w-full" data-insights-chart="confusion" aria-hidden="true"></canvas>
           </div>
           <figcaption class="mt-2 text-sm leading-relaxed text-muted" data-i18n="insightsConfusionCaption">At the 50% threshold, the tuned NPZ model correctly predicted 3,041 declines and 3,812 approvals. It predicted approval for 331 declined cases and decline for 316 approved cases.</figcaption>
         </figure>
         <figure class="min-w-0" aria-labelledby="roc-chart-title">
           <h3 id="roc-chart-title" class="font-semibold" data-i18n="insightsRocChart">Test ROC curve</h3>
           <div class="relative mt-3 h-64 sm:h-72">
-            <canvas data-insights-chart="roc" aria-hidden="true"></canvas>
+            <canvas class="max-w-full" data-insights-chart="roc" aria-hidden="true"></canvas>
           </div>
           <figcaption class="mt-2 text-sm leading-relaxed text-muted" data-i18n="insightsRocCaption">The curve shows how the two rates change as the decision threshold moves. The tuned NPZ model achieved an AUC of 0.9759. At the 50% threshold, it identified 92.34% of approvals and incorrectly approved 9.82% of declines.</figcaption>
         </figure>
@@ -99,7 +123,7 @@
           </select>
         </label>
         <div class="relative mt-3 h-64 sm:h-72">
-          <canvas data-insights-chart="comparison" aria-hidden="true"></canvas>
+          <canvas class="max-w-full" data-insights-chart="comparison" aria-hidden="true"></canvas>
         </div>
       </figure>
       <p class="mt-3 text-xs text-muted sm:hidden" data-i18n="insightsComparisonScroll">Scroll the table sideways to see all metrics.</p>
@@ -163,7 +187,7 @@
       </div>
 
       <p class="mt-3 max-w-3xl text-sm leading-relaxed text-muted" data-i18n="insightsComparisonSummary">Gradient Boosting led in accuracy, recall, F1, and ROC-AUC. The tuned neural network had the highest precision. The dashboard offers the three neural networks for predictions. The notebook recommends evaluating Gradient Boosting on independent test data.</p>
-      <a href="https://github.com/mohammadaminheidary/smart-loan-prediction/blob/cd801765b9b5e400f45f0b7827835becd31f5952/src/main.ipynb" class="inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-4" data-i18n="insightsNotebook">Open the source notebook</a>
+      <a href="https://github.com/mohammadaminheidary/smart-loan-prediction/blob/cd801765b9b5e400f45f0b7827835becd31f5952/src/main.ipynb" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-4" data-i18n="insightsNotebook">Open the source notebook</a>
     </section>
 
     <section id="model-training" class="insights-reveal grid scroll-mt-6 gap-3 border-b border-line py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-10" aria-labelledby="model-training-title">
@@ -177,11 +201,11 @@
         <figure class="min-w-0" aria-labelledby="baseline-loss-chart-title">
           <h3 id="baseline-loss-chart-title" class="font-semibold" data-i18n="insightsLossChart">Baseline loss by epoch</h3>
           <div class="relative mt-3 h-64 sm:h-72">
-            <canvas data-insights-chart="baseline-loss" aria-hidden="true"></canvas>
+            <canvas class="max-w-full" data-insights-chart="baseline-loss" aria-hidden="true"></canvas>
           </div>
           <figcaption class="mt-2">
             <p class="text-sm leading-relaxed text-muted" data-i18n="insightsLossCaption">Training and validation loss fell fastest in the first few epochs. The lowest logged validation loss was 0.1969 at epoch 43.</p>
-            <details class="mt-2 text-sm">
+            <details class="mt-2 text-sm" data-chart-disclosure>
               <summary class="w-fit cursor-pointer py-2 font-medium text-accent" data-i18n="insightsChartValues">View chart data</summary>
               <div class="overflow-x-auto" data-chart-values></div>
             </details>
@@ -190,11 +214,11 @@
         <figure class="min-w-0" aria-labelledby="baseline-accuracy-chart-title">
           <h3 id="baseline-accuracy-chart-title" class="font-semibold" data-i18n="insightsAccuracyChart">Baseline accuracy by epoch</h3>
           <div class="relative mt-3 h-64 sm:h-72">
-            <canvas data-insights-chart="baseline-accuracy" aria-hidden="true"></canvas>
+            <canvas class="max-w-full" data-insights-chart="baseline-accuracy" aria-hidden="true"></canvas>
           </div>
           <figcaption class="mt-2">
             <p class="text-sm leading-relaxed text-muted" data-i18n="insightsAccuracyCaption">Accuracy improved on both splits. The training curve eventually pulled ahead of the validation curve, which measures performance on records held out during training.</p>
-            <details class="mt-2 text-sm">
+            <details class="mt-2 text-sm" data-chart-disclosure>
               <summary class="w-fit cursor-pointer py-2 font-medium text-accent" data-i18n="insightsChartValues">View chart data</summary>
               <div class="overflow-x-auto" data-chart-values></div>
             </details>
@@ -213,11 +237,11 @@
         <figure class="min-w-0" aria-labelledby="threshold-chart-title">
           <h3 id="threshold-chart-title" class="font-semibold" data-i18n="insightsThresholdChart">How the threshold changes test scores</h3>
           <div class="relative mt-3 h-64 sm:h-72">
-            <canvas data-insights-chart="threshold" aria-hidden="true"></canvas>
+            <canvas class="max-w-full" data-insights-chart="threshold" aria-hidden="true"></canvas>
           </div>
           <figcaption class="mt-2">
             <p class="text-sm leading-relaxed text-muted" data-i18n="insightsThresholdCaption">A higher threshold raises precision and lowers recall in this test. At 50%, precision was 92.01% and recall was 92.34%. At 60%, precision rose to 93.80% and recall fell to 89.73%.</p>
-            <details class="mt-2 text-sm">
+            <details class="mt-2 text-sm" data-chart-disclosure>
               <summary class="w-fit cursor-pointer py-2 font-medium text-accent" data-i18n="insightsChartValues">View chart data</summary>
               <div class="overflow-x-auto" data-chart-values></div>
             </details>
@@ -238,4 +262,5 @@
       <span data-icon="arrow-left" class="directional-icon size-4" aria-hidden="true"></span>
       <span data-i18n="insightsReturn">Back to prediction</span>
     </a>
+    </div>
   </main>

@@ -725,6 +725,34 @@
 /* Keep content visible without JavaScript and when reduced motion is requested. */
 .insights-loader { display: none; }
 
+.insights-rail {
+  inset-block-start: max(1.25rem, calc(50dvh - 9rem));
+  --reading-progress: 0%;
+}
+
+.insights-rail-fill { height: var(--reading-progress); }
+.insights-rail-thumb { top: var(--reading-progress); }
+
+.insights-rail-link {
+  top: var(--section-point);
+  @apply absolute inset-x-0 grid h-6 -translate-y-1/2 place-items-center;
+}
+
+.insights-rail-link::before {
+  content: '';
+  @apply size-2 rounded-full border border-muted bg-page;
+}
+
+.insights-rail-link:is(:hover, :focus-visible, [aria-current])::before {
+  @apply border-accent bg-accent;
+}
+
+.insights-rail-label {
+  @apply absolute start-full z-10 ms-1 w-max rounded-md border border-line bg-surface px-2 py-1 text-xs whitespace-nowrap text-ink opacity-0 pointer-events-none group-hover:opacity-100 group-focus-visible:opacity-100;
+}
+
+[data-chart-values][data-animating] { overflow: hidden; }
+
 /* A cached view is already loaded when it is shown again. */
 [data-in-app-navigation] main .page-enter { animation: none; }
 
