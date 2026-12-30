@@ -34,8 +34,8 @@
       }, { once: true });
     }
   </script>
-  <script type="module" crossorigin src="/smart-loan-prediction/assets/main-DiRrALQl.js"></script>
-  <link rel="stylesheet" crossorigin href="/smart-loan-prediction/assets/main-CazhVJl5.css">
+  <script type="module" crossorigin src="/smart-loan-prediction/assets/main-RRGKnR5i.js"></script>
+  <link rel="stylesheet" crossorigin href="/smart-loan-prediction/assets/main-C4SxiBZI.css">
 </head>
 <body class="m-0 min-w-0 bg-page text-ink antialiased">
   <div id="startup-screen" class="fixed inset-0 z-50 hidden place-items-center" dir="ltr" lang="en" aria-hidden="true">
@@ -193,9 +193,10 @@
   <main id="model-insights" hidden class="mx-auto max-w-6xl px-4 pt-9 pb-14 sm:px-8 sm:pt-12 lg:px-10 lg:pt-16">
     <div class="page-enter border-b border-line pb-7 sm:pb-9">
       <h1 tabindex="-1" class="text-[clamp(1.875rem,4.25vw,3rem)] leading-[1.15] font-bold ltr:tracking-[-0.045em]" data-i18n="insights">Model Insights</h1>
-      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base" data-i18n="insightsIntro">Compare the three neural networks and see how they were trained, evaluated, and used to predict loan approval.</p>
+      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base" data-i18n="insightsIntro">See how the dashboard’s neural networks and the notebook’s other loan approval models performed.</p>
       <nav class="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-accent" data-label="insightsSections">
         <a href="#model-performance" class="inline-flex min-h-11 items-center underline-offset-4 hover:underline" data-i18n="insightsPerformance">Model performance</a>
+        <a href="#model-comparison" class="inline-flex min-h-11 items-center underline-offset-4 hover:underline" data-i18n="insightsComparison">Model comparison</a>
         <a href="#model-training" class="inline-flex min-h-11 items-center underline-offset-4 hover:underline" data-i18n="insightsTrainingLink">Training</a>
         <a href="#model-threshold" class="inline-flex min-h-11 items-center underline-offset-4 hover:underline" data-i18n="insightsThresholdLink">Decision threshold</a>
         <a href="#model-limitations" class="inline-flex min-h-11 items-center underline-offset-4 hover:underline" data-i18n="insightsLimitations">Limitations</a>
@@ -254,6 +255,73 @@
       </div>
     </section>
 
+    <section id="model-comparison" class="insights-reveal scroll-mt-6 border-b border-line py-8 sm:py-10" aria-labelledby="model-comparison-title">
+      <h2 id="model-comparison-title" class="text-xl font-semibold sm:text-2xl" data-i18n="insightsComparison">Model comparison</h2>
+      <p class="mt-2 max-w-3xl text-sm leading-relaxed text-muted sm:text-base" data-i18n="insightsComparisonIntro">In Section 7 of the notebook, Ashkan compares four classical models with the tuned neural network (NPZ) on 7,500 validation records.</p>
+      <p class="mt-3 text-xs text-muted sm:hidden" data-i18n="insightsComparisonScroll">Scroll the table sideways to see all metrics.</p>
+
+      <div class="panel mt-3 overflow-x-auto focus-visible:outline-offset-2 sm:mt-5" role="region" aria-labelledby="model-comparison-caption" tabindex="0">
+        <table class="w-full min-w-[35rem] border-collapse text-xs sm:text-sm">
+          <caption id="model-comparison-caption" class="border-b border-line bg-accent-wash px-3 py-3 text-start font-semibold sm:px-5" data-i18n="insightsComparisonValidation">Section 7 validation results</caption>
+          <thead class="border-b border-line text-muted">
+            <tr>
+              <th scope="col" class="px-3 py-3 text-start font-medium sm:px-5" data-i18n="insightsModel">Model</th>
+              <th scope="col" class="px-2 py-3 text-center font-medium" data-i18n="insightsAccuracy">Accuracy</th>
+              <th scope="col" class="px-2 py-3 text-center font-medium" data-i18n="insightsPrecision">Precision</th>
+              <th scope="col" class="px-2 py-3 text-center font-medium" data-i18n="insightsRecall">Recall</th>
+              <th scope="col" class="px-2 py-3 text-center font-medium" dir="ltr">F1</th>
+              <th scope="col" class="px-2 py-3 text-center font-medium" dir="ltr">ROC-AUC</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line [&_td]:px-2 [&_td]:text-center [&_td]:tabular-nums">
+            <tr>
+              <th scope="row" class="px-3 py-4 text-start font-medium sm:px-5" data-i18n="insightsGradientBoosting">Gradient Boosting</th>
+              <td><data value="0.9233" data-format="percent" dir="ltr">92.33%</data></td>
+              <td><data value="0.9158" data-format="percent" dir="ltr">91.58%</data></td>
+              <td><data value="0.9479" data-format="percent" dir="ltr">94.79%</data></td>
+              <td><data value="0.9316" data-format="decimal" dir="ltr">0.9316</data></td>
+              <td><data value="0.9811" data-format="decimal" dir="ltr">0.9811</data></td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-3 py-4 text-start font-medium sm:px-5" data-i18n="insightsNpz">Tuned (NPZ)</th>
+              <td><data value="0.9161" data-format="percent" dir="ltr">91.61%</data></td>
+              <td><data value="0.9209" data-format="percent" dir="ltr">92.09%</data></td>
+              <td><data value="0.9273" data-format="percent" dir="ltr">92.73%</data></td>
+              <td><data value="0.9241" data-format="decimal" dir="ltr">0.9241</data></td>
+              <td><data value="0.9776" data-format="decimal" dir="ltr">0.9776</data></td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-3 py-4 text-start font-medium sm:px-5" data-i18n="insightsRandomForest">Random Forest</th>
+              <td><data value="0.9123" data-format="percent" dir="ltr">91.23%</data></td>
+              <td><data value="0.9114" data-format="percent" dir="ltr">91.14%</data></td>
+              <td><data value="0.9312" data-format="percent" dir="ltr">93.12%</data></td>
+              <td><data value="0.9212" data-format="decimal" dir="ltr">0.9212</data></td>
+              <td><data value="0.9748" data-format="decimal" dir="ltr">0.9748</data></td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-3 py-4 text-start font-medium sm:px-5" data-i18n="insightsDecisionTree">Decision Tree</th>
+              <td><data value="0.8792" data-format="percent" dir="ltr">87.92%</data></td>
+              <td><data value="0.8816" data-format="percent" dir="ltr">88.16%</data></td>
+              <td><data value="0.9017" data-format="percent" dir="ltr">90.17%</data></td>
+              <td><data value="0.8915" data-format="decimal" dir="ltr">0.8915</data></td>
+              <td><data value="0.8820" data-format="decimal" dir="ltr">0.8820</data></td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-3 py-4 text-start font-medium sm:px-5" data-i18n="insightsLogisticRegression">Logistic Regression</th>
+              <td><data value="0.8628" data-format="percent" dir="ltr">86.28%</data></td>
+              <td><data value="0.8703" data-format="percent" dir="ltr">87.03%</data></td>
+              <td><data value="0.8823" data-format="percent" dir="ltr">88.23%</data></td>
+              <td><data value="0.8762" data-format="decimal" dir="ltr">0.8762</data></td>
+              <td><data value="0.9453" data-format="decimal" dir="ltr">0.9453</data></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="mt-3 max-w-3xl text-sm leading-relaxed text-muted" data-i18n="insightsComparisonSummary">Gradient Boosting led in accuracy, recall, F1, and ROC-AUC. The tuned neural network had the highest precision. The dashboard offers the three neural networks for predictions. The notebook recommends evaluating Gradient Boosting on independent test data.</p>
+      <a href="https://github.com/mohammadaminheidary/smart-loan-prediction/blob/cd801765b9b5e400f45f0b7827835becd31f5952/src/main.ipynb" class="inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-4" data-i18n="insightsNotebook">Open the source notebook</a>
+    </section>
+
     <section id="model-training" class="insights-reveal grid scroll-mt-6 gap-3 border-b border-line py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-10" aria-labelledby="model-training-title">
       <h2 id="model-training-title" class="text-xl font-semibold sm:text-2xl" data-i18n="insightsTraining">How were the models trained?</h2>
       <div class="max-w-prose space-y-4 text-sm leading-relaxed text-muted sm:text-base">
@@ -268,6 +336,14 @@
       <div class="max-w-prose space-y-4 text-sm leading-relaxed text-muted sm:text-base">
         <p data-i18n="insightsThreshold">Each model outputs an estimated approval probability. At the dashboard’s 50% threshold, an estimate of 50% or higher maps to predicted approval, and a lower estimate maps to predicted decline.</p>
         <p data-i18n="decisionSupport">For decision support only. Your lender makes the final decision.</p>
+      </div>
+    </section>
+
+    <section id="model-limitations" class="insights-reveal grid scroll-mt-6 gap-3 border-b border-line py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-10" aria-labelledby="model-limitations-title">
+      <h2 id="model-limitations-title" class="text-xl font-semibold sm:text-2xl" data-i18n="insightsLimitations">Limitations</h2>
+      <div class="max-w-prose space-y-4 text-sm leading-relaxed text-muted sm:text-base">
+        <p data-i18n="insightsCalibration">The reported results apply to this dataset. Probability calibration for current applicants and fairness across applicant groups still need evaluation.</p>
+        <p data-i18n="insightsProvenance">The dataset’s origin and the timing of some fields are undocumented. If the interest rate was set after an approval decision, using it as a predictor could overstate performance on new applications.</p>
       </div>
     </section>
 
