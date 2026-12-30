@@ -81,9 +81,18 @@
 
   button:not(:disabled) { cursor: pointer; }
 
-  :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
+  :focus-visible { outline: none; }
+
+  :is(a[href], summary):focus-visible { text-decoration: underline 2px; text-underline-offset: 0.25em; }
+
+  :is(button, select, input, [tabindex="0"]):focus-visible { background-color: var(--accent-wash); }
+
+  @media (forced-colors: active) {
+    :is(button, select, input, [tabindex="0"]):focus-visible {
+      forced-color-adjust: none;
+      color: HighlightText;
+      background-color: Highlight;
+    }
   }
 
   body, .panel, .panel-heading, .utility-button, .field-control, .number-adjust {
@@ -164,8 +173,6 @@
 
   .brand-accent { color: var(--brand-accent, var(--accent)); }
 
-  .header-switch:focus-visible { @apply outline-hidden; }
-
   .header-switch-track {
     @apply absolute inset-x-0 inset-y-1.5 rounded-full bg-surface ring-1 ring-line ring-inset transition-shadow duration-250 ease-out;
   }
@@ -176,7 +183,7 @@
     .header-switch:hover .header-switch-track { @apply ring-[color:var(--accent-dark-theme)]; }
   }
 
-  .header-switch:focus-visible .header-switch-track { @apply ring-2 ring-muted; }
+  .header-switch:focus-visible .header-switch-track { @apply bg-accent-wash; }
 
   .language-option {
     @apply relative text-[11px] leading-none font-semibold text-muted transition-colors duration-300;
@@ -229,7 +236,15 @@
   .nav-item:is(:hover, :focus-visible, [aria-current], [data-active]) .nav-label::after { scale: 1; }
 
   .team-profile {
-    @apply flex h-full min-h-22 items-center gap-3 rounded-full border border-line bg-page p-2 pe-4 text-sm transition-colors hover:border-accent-line sm:gap-4 sm:text-base;
+    @apply relative flex h-full min-h-22 items-center gap-3 rounded-full border border-line bg-page p-2 pe-4 text-sm transition-[border-color,box-shadow,scale] duration-200 hover:border-accent-line motion-reduce:transition-none sm:gap-4 sm:text-base;
+  }
+
+  @media (hover: hover) {
+    .team-profile:hover { box-shadow: 0 0 20px color-mix(in srgb, var(--accent-dark-theme) 38%, transparent); }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .team-profile:hover { z-index: 1; scale: 1.025; }
   }
 
   .team-github {
@@ -263,8 +278,7 @@
   }
 
   .field-frame:focus-within {
-    border-color: var(--field-highlight);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--field-highlight) 65%, transparent);
+    background-color: color-mix(in srgb, var(--field-highlight) 15%, var(--control));
   }
 
   .field-frame:is([aria-invalid="true"], :has(.field-control[aria-invalid="true"])) {
@@ -277,6 +291,7 @@
   }
 
   .field-control:focus-visible { outline: none; }
+  .primary-button:focus-visible { background-color: var(--accent); text-decoration: underline 2px; text-underline-offset: 0.25em; }
   .field-control.number-entry { transition-property: background-color, border-color; }
   .number-entry { text-align: left; }
   :root[dir="rtl"] .number-entry { text-align: right; }
@@ -308,7 +323,6 @@
 
   .number-adjust:active { transition-duration: 90ms; }
   .number-adjust:last-child { @apply rounded-e-[11px]; }
-  .number-adjust:focus-visible { outline-offset: -3px; }
 
   .field-message {
     @apply min-h-5 pt-0.5 text-xs leading-relaxed;

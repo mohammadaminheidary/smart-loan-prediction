@@ -195,7 +195,7 @@ function createField(field) {
       input.className = 'peer sr-only';
 
       const indicator = document.createElement('span');
-      indicator.className = 'grid size-4 shrink-0 place-items-center rounded-sm border border-control-line transition-colors peer-checked:border-accent peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent';
+      indicator.className = 'grid size-4 shrink-0 place-items-center rounded-sm border border-control-line transition-colors peer-checked:border-accent peer-checked:bg-accent peer-focus-visible:shadow-[0_0_10px_var(--accent)]';
       indicator.setAttribute('aria-hidden', 'true');
       indicator.innerHTML = '<span data-icon="check" class="size-3 text-accent-ink opacity-0 transition-opacity group-has-checked:opacity-100"></span>';
       const caption = document.createElement('span');

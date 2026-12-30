@@ -11,7 +11,10 @@ const renderWizard = initWizard(predictionResult);
 const insights = initInsights();
 
 const preparePageChange = initHeader({
-  renderTheme: () => predictionResult.render(),
+  renderTheme() {
+    predictionResult.render();
+    insights.renderCharts();
+  },
   renderLanguage() {
     renderWizard();
     insights.renderLanguage();
@@ -27,7 +30,10 @@ initNavigation({
 });
 
 window.addEventListener('pagehide', (event) => {
-  if (!event.persisted) predictionResult.destroy();
+  if (!event.persisted) {
+    predictionResult.destroy();
+    insights.destroy();
+  }
 });
 
 initScrollIndicator(document.scrollingElement, document.querySelector('#page-scroll-indicator'));
