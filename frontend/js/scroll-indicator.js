@@ -61,7 +61,4 @@ export function initScrollIndicator(scroller, indicator) {
     drag = undefined;
     hideAfterPause();
   });
-
-  // Keep native scrollbars available until the indicator is ready.
-  scroller.setAttribute('data-scroll-indicator', '');
 }
