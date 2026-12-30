@@ -725,33 +725,32 @@
 /* Keep content visible without JavaScript and when reduced motion is requested. */
 .insights-loader { display: none; }
 
-.insights-rail {
-  inset-block-start: max(1.25rem, calc(50dvh - 9rem));
-  --reading-progress: 0%;
+#model-insights {
+  /* Half the rail column plus its gap, measured from the heading. */
+  --insights-rail-offset: 1.375rem;
+  @variant sm { --insights-rail-offset: 1.875rem; }
 }
 
-.insights-rail-fill { height: var(--reading-progress); }
-.insights-rail-thumb { top: var(--reading-progress); }
+.insights-rail-fill { scale: 1 var(--reading-progress, 0); }
 
-.insights-rail-link {
-  top: var(--section-point);
-  @apply absolute inset-x-0 grid h-6 -translate-y-1/2 place-items-center;
-}
-
-.insights-rail-link::before {
+.insights-topic::before {
   content: '';
-  @apply size-2 rounded-full border border-muted bg-page;
+  top: .5lh;
+  inset-inline-start: calc(-1 * var(--insights-rail-offset) - .25rem);
+  @apply absolute size-2 -translate-y-1/2 rounded-full border border-muted bg-page;
 }
 
-.insights-rail-link:is(:hover, :focus-visible, [aria-current])::before {
-  @apply border-accent bg-accent;
-}
+.insights-topic[data-insights-reached]::before { @apply border-accent bg-accent; }
 
-.insights-rail-label {
-  @apply absolute start-full z-10 ms-1 w-max rounded-md border border-line bg-surface px-2 py-1 text-xs whitespace-nowrap text-ink opacity-0 pointer-events-none group-hover:opacity-100 group-focus-visible:opacity-100;
-}
+/* The data panel floats under its summary so revealing it cannot shift the timeline. */
+[data-chart-disclosure] { position: relative; }
 
-[data-chart-values][data-animating] { overflow: hidden; }
+.insights-reveal:has([data-chart-disclosure][open]) { position: relative; z-index: 2; }
+
+[data-chart-values] {
+  max-height: min(17rem, 45dvh);
+  @apply absolute inset-x-0 top-full z-10 mt-1 overflow-auto overscroll-contain shadow-lg;
+}
 
 /* A cached view is already loaded when it is shown again. */
 [data-in-app-navigation] main .page-enter { animation: none; }
@@ -785,6 +784,9 @@
 
   .insights-reveal[data-reveal-pending]:not(:target, :focus-within) {
     opacity: 0;
+  }
+
+  .insights-reveal[data-reveal-pending]:not(:target, :focus-within, :has(> .insights-topic)) {
     translate: 0 12px;
   }
 }

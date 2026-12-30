@@ -43,7 +43,7 @@ export function initInsights() {
 
   return {
     renderLanguage() {
-      readingProgress.renderLanguage();
+      readingProgress.schedule();
       const locale = document.documentElement.lang;
       const percent = new Intl.NumberFormat(locale, {
         style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2,
